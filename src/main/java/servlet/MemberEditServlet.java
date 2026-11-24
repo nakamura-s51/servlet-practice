@@ -30,13 +30,6 @@ public class MemberEditServlet extends HttpServlet {
 	// ← list.jsp の「編集」リンク（member-edit?id=xx）から来る
 	@Override
 	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-		// ==== ログインチェック ====
-		// sessionにloginAccountが無い = ログインしていない　→　ログイン画面へ
-		// ※　一番最初に書く　（後に書くと、チェックの前に削除などの処理が動いてしまう）
-		if (request.getSession().getAttribute("loginAccount") == null) {
-			response.sendRedirect("login");
-			return; // sendRedirectは処理を止めないので必須
-		}
 		// try の中で代入して try の外（下の if）で使うので、try の外で宣言しておく
 		Member member;
 		try {
@@ -97,11 +90,6 @@ public class MemberEditServlet extends HttpServlet {
 	// ← edit.jsp のフォーム（hidden の id ＋ name / age / email）
 	@Override
 	protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-		// ログインチェック
-		if (request.getSession().getAttribute("loginAccount") == null) {
-			response.sendRedirect("login");
-			return;
-		}
 		// POST の本文を UTF-8 で読む（getParameter より前に書く）
 		request.setCharacterEncoding("UTF-8");
 		

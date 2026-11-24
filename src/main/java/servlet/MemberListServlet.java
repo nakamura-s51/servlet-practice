@@ -28,14 +28,6 @@ public class MemberListServlet extends HttpServlet {
 	// ← URL を直接開く、edit.jsp の「一覧へ戻る」、削除・更新後などの redirect で来る
 	@Override
 	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-		// ==== ログインチェック ====
-		// sessionにloginAccountが無い = ログインしていない　→　ログイン画面へ
-		// ※　一番最初に書く　（後に書くと、チェックの前に削除などの処理が動いてしまう）
-		if (request.getSession().getAttribute("loginAccount") == null) {
-			response.sendRedirect("login");
-			return; // sendRedirectは処理を止めないので必須
-		}
-		
 		// ==== フラッシュメッセージ（「削除しました」など）====
 		// redirect の前に doPost 等が session に入れたもの（request だと redirect で消えるため）
 		HttpSession session = request.getSession();
@@ -72,14 +64,6 @@ public class MemberListServlet extends HttpServlet {
 	// ← list.jsp の削除フォーム（hidden で action=delete と id が送られてくる）
 	@Override
 	protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-		// ==== ログインチェック ====
-		// sessionにloginAccountが無い = ログインしていない　→　ログイン画面へ
-		// ※　一番最初に書く　（後に書くと、チェックの前に削除などの処理が動いてしまう）
-		if (request.getSession().getAttribute("loginAccount") == null) {
-			response.sendRedirect("login");
-			return; // sendRedirectは処理を止めないので必須
-		}
-		
 		request.setCharacterEncoding("UTF-8");
 		
 		// どのボタンから来たか（今は delete だけだが、将来ほかの操作を増やせるように）

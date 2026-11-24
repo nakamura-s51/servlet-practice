@@ -35,12 +35,7 @@ public class RegiterServlet extends HttpServlet {
 	// GET:画面を表示するだけ　（入力画面　or　完了画面）。データは変えない
 	@Override
 	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-		// ログインチェック
-		if (request.getSession().getAttribute("loginAccount") == null) {
-			response.sendRedirect("login");
-			return;
-		}
-		
+			
 		/// URL の ?action=xx（無ければ null → 入力画面）
 		String action = request.getParameter("action");
 		
@@ -71,12 +66,6 @@ public class RegiterServlet extends HttpServlet {
 	// ※ どのボタンかは、各フォームの hidden の action で判断する
 	@Override
 	protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-		// ログインチェック
-		if (request.getSession().getAttribute("loginAccount") == null) {
-			response.sendRedirect("login");
-			return;
-		}
-		
 		request.setCharacterEncoding("UTF-8");
 		String action = request.getParameter("action");
 		HttpSession session = request.getSession();
