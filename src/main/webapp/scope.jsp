@@ -12,6 +12,8 @@
 	<p>sssion の user : [${loginUser.name}]</p>
 	<p>application の user : [${applicationScope.count}]</p>
 	<a href="form.html">フォームへ</a>
-	<a href="logout">ログアウト</a>
+	<form action="logout" method="post">
+	  <button type="submit">ログアウト</button>
+	</form>
 </body>
 </html>
