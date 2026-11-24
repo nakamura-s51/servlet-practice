@@ -75,9 +75,7 @@ public class GreetSeavlet extends HttpServlet {
 	@Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        // POST で送られた日本語を正しく読むための指定（getParameter より前に書く）
-        request.setCharacterEncoding("UTF-8");
-
+      
         // 中身は doGet と同じなので、そのまま呼び出す
         doGet(request, response);
     }

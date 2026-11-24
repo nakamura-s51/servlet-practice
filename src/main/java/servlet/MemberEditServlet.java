@@ -91,8 +91,6 @@ public class MemberEditServlet extends HttpServlet {
 	// ← edit.jsp のフォーム（hidden の id ＋ name / age / email）
 	@Override
 	protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-		// POST の本文を UTF-8 で読む（getParameter より前に書く）
-		request.setCharacterEncoding("UTF-8");
 		
 		// ==== 入力値を Member に詰める ====
 		// ※ 入力エラーのとき edit.jsp に入力値を戻すので、先に Member にまとめておく

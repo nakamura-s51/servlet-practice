@@ -67,7 +67,6 @@ public class RegiterServlet extends HttpServlet {
 	// ※ どのボタンかは、各フォームの hidden の action で判断する
 	@Override
 	protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-		request.setCharacterEncoding("UTF-8");
 		String action = request.getParameter("action");
 		HttpSession session = request.getSession();
 		

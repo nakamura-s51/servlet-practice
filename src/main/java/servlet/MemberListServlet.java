@@ -65,7 +65,6 @@ public class MemberListServlet extends HttpServlet {
 	// ← list.jsp の削除フォーム（hidden で action=delete と id が送られてくる）
 	@Override
 	protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-		request.setCharacterEncoding("UTF-8");
 		
 		// どのボタンから来たか（今は delete だけだが、将来ほかの操作を増やせるように）
 		String action = request.getParameter("action");

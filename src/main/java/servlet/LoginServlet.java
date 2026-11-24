@@ -49,7 +49,6 @@ public class LoginServlet extends HttpServlet {
 	// ※ GET だとパスワードが URL に載り、履歴やログに残ってしまうので、必ず POST にする
 	@Override
 	protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-		request.setCharacterEncoding("UTF-8");
 		
 		// ① 入力値を受け取る
 		String loginId = request.getParameter("loginId");
