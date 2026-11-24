@@ -12,32 +12,30 @@ import model.Account;
  * 【役割】Servlet の代わりに SQL を実行し、結果を Account に詰めて返す
  */
 public class AccountDao {
-	// ログイン ID が一致する1件を取る SQL（? の値はあとから入れる → SQL インジェクション対策）
-	// ※ パスワードは条件に入れない。ハッシュにソルトが混ざっていて、SQL では比べられないため
+	// パスワードはソルト付きハッシュのため、SQLの条件に含めない
 	private static final String SQL_FIND_BY_LOGIN_ID = "SELECT id, login_id, password_hash, name FROM web_accounts WHERE login_id = ?";
 
+	/**
+	 * 指定したログインIDでアカウントを１件取得する
+	 * @param loginId ログインID
+	 * @return　アカウント情報（該当するアカウントがいなければ null）
+	 * @throws SQLException DBエラー
+	 */
 	public static Account findByLoginId(String loginId) throws SQLException {
-		
 		try (Connection con = DBUtil.getConnection();
 			PreparedStatement st = con.prepareStatement(SQL_FIND_BY_LOGIN_ID)) {
 			st.setString(1, loginId);
 			
 			try (ResultSet rs = st.executeQuery()) {
-				// ④ カーソルを1行目に進める。行があれば true、なければ false
-				// ※ login_id は UNIQUE なので、結果は0件か1件 → while ではなく if でよい
 				if (rs.next()) {
-					// ⑤ 結果の1行を、Account に詰め替える（列名 → setter）
 					Account account = new Account();
 					account.setId(rs.getInt("id"));
 					account.setLoginId(rs.getString("login_id"));
 					account.setPasswordHash(rs.getString("password_hash"));
 					account.setName(rs.getString("name"));
-					
-					// ⑥ 詰め終わった Account を返す（return しても rs, ps, con は閉じられる）
+				
 					return account;
 				}
-				// 1行もなかった = そのログイン ID の人はいない
-				// → 呼び出し元は null かどうかを必ず確認する（しないと NullPointerException）
 				return null;
 			}
 		}
