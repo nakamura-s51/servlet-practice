@@ -15,6 +15,7 @@ import jakarta.servlet.http.HttpSession;
 
 import dao.MemberDao;
 import model.Member;
+import validator.MemberValidator;
 
 /**
  * 会員登録（入力 → 確認 → 完了 の3画面を、action で振り分ける）
@@ -77,28 +78,15 @@ public class RegiterServlet extends HttpServlet {
 			Member member = new Member();
 			member.setName(request.getParameter("name"));
 			member.setEmail(request.getParameter("email"));
-			String ageStr = request.getParameter("age"); // 数字か分からないので文字列で受け取る
+			//数字に変換できなければnullが入る
+			member.setAge(MemberValidator.toInteger(request.getParameter("age")));
 			
-			// ② チェック（エラーはすべて集めて、まとめて表示する）
-			List<String> errors = new ArrayList<>();
-			if (member.getName() == null || member.getName().isBlank()) {
-				errors.add("名前を入力してください");
-			}
-			try {
-				int age = Integer.parseInt(ageStr);
-				if (age < 0 || age > 150) {
-					errors.add("年齢は0〜150で入力してください");
-				}
-				member.setAge(age);
-			} catch (NumberFormatException e) {
-				errors.add("年齢は数字で入力してください"); // age は null のまま
-			}
-			if (member.getEmail() == null || !member.getEmail().contains("@")) {
-				errors.add("メールアドレスの形式が正しくありません");
-			}
+			// ② チェック（登録と編集の共通ルール)
+			List<String> errors = MemberValidator.validate(member);
 			
 			// メールの重複チェック（新規登録なので、全会員と比べる existsByEmail）
-			if (member.getEmail() != null) {
+			// 形が正しい時だけ DB に聞く
+			if (MemberValidator.isValidEmail(member.getEmail())) {
 				try {
 					if (MemberDao.existsByEmail(member.getEmail()) ) {
 						errors.add("このメールアドレスはすでに登録されています");

@@ -3,7 +3,6 @@ package servlet;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.sql.SQLIntegrityConstraintViolationException;
-import java.util.ArrayList;
 import java.util.List;
 
 import jakarta.servlet.ServletException;
@@ -15,6 +14,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import dao.MemberDao;
 import model.Member;
 import util.SessionKeys;
+import validator.MemberValidator;
 
 /**
  * Servlet implementation class MemberEditServlet
@@ -107,33 +107,15 @@ public class MemberEditServlet extends HttpServlet {
 		}
 		member.setName(request.getParameter("name"));
 		member.setEmail(request.getParameter("email"));
-		// age は数字に変換できるか分からないので、いったん文字列のまま受け取る
-		String ageStr = request.getParameter("age");
+		// 数字に変換できなければnullが入る
+		member.setAge(MemberValidator.toInteger(request.getParameter("age")));
 		
-		// ===入力チェック（登録と同じルール====
-		// エラーはすべて集めてから、まとめて画面に出す（1つ目で止めない）
-		List<String> errors = new ArrayList<>();
-		if (member.getName() == null || member.getName().isBlank()) {
-			errors.add("名前を入力してください");
-		}
+		// ===入力チェック（登録と編集で共通ルール）====
+		List<String> errors = MemberValidator.validate(member);
 		
-		try {
-			int age = Integer.parseInt(ageStr);
-			if (age < 0 || age > 150) {
-				errors.add("年齢は0〜150で入力してください");
-			}
-			member.setAge(age);
-		} catch (NumberFormatException e) {
-			// 変換できなければ setAge されない → age は null のまま
-			// ※ このまま update まで進むと NullPointerException（Step 12 で出たエラー）
-			//   → errors に入れて、下の !errors.isEmpty() で止める
-			errors.add("年齢は数字で入力してください");
-		}
-		if (member.getEmail() == null || !member.getEmail().contains("@")) {
-			errors.add("メールアドレスの形式が正しくありません");
-		} else {
-			// 形式が正しいときだけ DB で重複チェック（形式が変なら DB に聞くまでもない）
-			// ※ 自分自身のメールは重複扱いしないので ExceptId 版を使う
+		// メールの重複チェック（自分自身は重複扱いにしないので ExceptId 版を使う）
+		// 形式が正しいときだけ DB で重複チェック
+		if (MemberValidator.isValidEmail(member.getEmail())) {
 			try {
 				if (MemberDao.existsByEmailExceptId(member.getEmail(), member.getId())) {
 					errors.add("このメールアドレスはすでに登録されています");
