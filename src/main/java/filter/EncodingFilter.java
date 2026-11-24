@@ -11,13 +11,13 @@ import jakarta.servlet.http.HttpServletResponse;
 
 /**
  * 文字コードを指定するフィルター
- * 役割：Serbletが動く前に、POST の本文をUTF-8 で読むように指定する
+ * 役割：Servletが動く前に、POST の本文をUTF-8 で読むように指定する
  */
-// "*/" は「全てのURLという意味」
+// "/*" は「全てのURLという意味」
 // → Servletを増やしても、ここは直さなくて良い
 @WebFilter("/*")
 public class EncodingFilter extends HttpFilter {
-	private static final long serialVarsion = 1L;
+	private static final long serialVersionUID = 1L;
 	
 	@Override
 	protected void doFilter(HttpServletRequest request, HttpServletResponse response, FilterChain chain) throws IOException, ServletException {
