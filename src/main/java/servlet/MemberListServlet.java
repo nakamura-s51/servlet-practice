@@ -11,6 +11,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 import dao.MemberDao;
+import util.SessionKeys;
 
 /**
  * 会員一覧の表示と削除
@@ -32,12 +33,12 @@ public class MemberListServlet extends HttpServlet {
 		// redirect の前に doPost 等が session に入れたもの（request だと redirect で消えるため）
 		HttpSession session = request.getSession();
 		// sessionからメッセージを取り出して変数messageに入れる
-		String message = (String) session.getAttribute("message");
+		String message = (String) session.getAttribute(SessionKeys.MESSAGE);
 		
 		
 		// session の "message" だけを消す（session 自体は残る）
 		// ※ 消さないと、F5 で再読み込みするたびに同じメッセージが出てしまう
-		session.removeAttribute("message");
+		session.removeAttribute(SessionKeys.MESSAGE);
 		
 		// session からは消したが list.jsp では表示したいので、このリクエストの間だけ request に置く
 		request.setAttribute("message", message);
@@ -82,7 +83,7 @@ public class MemberListServlet extends HttpServlet {
 					message = "その会員はすでに削除されています";
 				}
 				// この後 redirect するので、request ではなく session に入れる（フラッシュメッセージ）
-				request.getSession().setAttribute("message", message);
+				request.getSession().setAttribute(SessionKeys.MESSAGE, message);
 			} catch (NumberFormatException e) {
 				// id が数字でない（hidden を書き換えられた等）→ 何もせず一覧へ
 			} catch (SQLException e) {

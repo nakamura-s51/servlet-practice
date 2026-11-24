@@ -13,6 +13,7 @@ import jakarta.servlet.http.HttpSession;
 import dao.AccountDao;
 import model.Account;
 import util.PasswordUtil;
+import util.SessionKeys;
 
 /**
  * ログイン
@@ -32,7 +33,7 @@ public class LoginServlet extends HttpServlet {
 	@Override
 	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 		// すでにログインしている人には、ログイン画面を出さずに一覧へ行ってもらう
-		if (request.getSession().getAttribute("loginAccount") != null) {
+		if (request.getSession().getAttribute(SessionKeys.LOGIN_ACCOUNT) != null) {
 			response.sendRedirect("members");
 			return;
 		}
@@ -95,7 +96,7 @@ public class LoginServlet extends HttpServlet {
 		
 		// ⑧ 「ログイン中の人」として session に入れる → これがログインした印になる
 		// ※ 次のリクエスト以降も覚えておきたいので、request ではなく session
-		session.setAttribute("loginAccount", account);
+		session.setAttribute(SessionKeys.LOGIN_ACCOUNT, account);
 		
 		// ⑨ 一覧へ redirect（PRG パターン。forward だと F5 でパスワードがもう一度送られる）
 		response.sendRedirect("members");

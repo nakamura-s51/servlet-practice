@@ -9,6 +9,8 @@ import jakarta.servlet.http.HttpFilter;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+import util.SessionKeys;
+
 /**
 	 * ログインチェックをするフィルター
 	 * 【役割】Servlet が動く前に割り込み、ログインしていない人をログイン画面へ行かせる
@@ -24,7 +26,7 @@ import jakarta.servlet.http.HttpServletResponse;
 		// chain: この先に繋がっているもの（次のフィルターやServlet）
 		protected void doFilter(HttpServletRequest request, HttpServletResponse response, FilterChain chain) throws IOException, ServletException {
 			// ① session に loginAccount が無い = ログインしていない
-			if (request.getSession().getAttribute("loginAccount") == null) {
+			if (request.getSession().getAttribute(SessionKeys.LOGIN_ACCOUNT) == null) {
 				response.sendRedirect("login");
 				// ここで終わる = ③の chain.doFilter を呼ばない → Servlet は動かない
 				return;

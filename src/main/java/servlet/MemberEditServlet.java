@@ -14,6 +14,7 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import dao.MemberDao;
 import model.Member;
+import util.SessionKeys;
 
 /**
  * Servlet implementation class MemberEditServlet
@@ -46,7 +47,7 @@ public class MemberEditServlet extends HttpServlet {
 			// sessionスコープに"message"という名前で、エラーメッセージを入れる
 			// ※ この直後に redirect するので、request に入れると消えてしまう
 			// → redirect をまたいで持ち越せる session に入れる（フラッシュメッセージ）
-			request.getSession().setAttribute("message", "指定された会員が見つかりません");
+			request.getSession().setAttribute(SessionKeys.MESSAGE, "指定された会員が見つかりません");
 			
 			// ブラウザに「/members に行き直して」と伝える（redirect）
 			// → ブラウザが新しく GET /members を送る → MemberListServlet#doGet が動く
@@ -67,7 +68,7 @@ public class MemberEditServlet extends HttpServlet {
 		// ※ null チェックをしないと、edit.jsp で何も表示されない画面になってしまう
 		if(member == null) {
 			
-			request.getSession().setAttribute("message", "指定された会員が見つかりません");
+			request.getSession().setAttribute(SessionKeys.MESSAGE, "指定された会員が見つかりません");
 			response.sendRedirect("members");
 			return;
 		}
@@ -168,7 +169,7 @@ public class MemberEditServlet extends HttpServlet {
 		}
 		
 		// PRG パターン：redirect するので message は session へ（フラッシュメッセージ）
-		request.getSession().setAttribute("message", message);
+		request.getSession().setAttribute(SessionKeys.MESSAGE, message);
 		response.sendRedirect("members");
 	}
 	
