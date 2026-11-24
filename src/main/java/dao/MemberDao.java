@@ -26,7 +26,7 @@ public class MemberDao {
 	
 	/**
 	 * 会員を1件登録する
-	 * @param member　登録する会員情報（idはDBが自動でつけるので）
+	 * @param member　登録する会員情報（idはDBが自動でつけるので不要）
 	 * @throws SQLException　DBエラー（メールの重複の時はSQLIntegrityConstraintViolationException）
 	 */
 	public static void insert(Member member) throws SQLException {
@@ -106,7 +106,7 @@ public class MemberDao {
 	/**
 	 * 指定したIDで１件取得する
 	 * @param id　取得する会員のID
-	 * @return　会員情報（該当するの会員がいなければ null）
+	 * @return　会員情報（該当する会員がいなければ null）
 	 * @throws SQLException　DBエラー
 	 */
 	public static Member findById(int id) throws SQLException {

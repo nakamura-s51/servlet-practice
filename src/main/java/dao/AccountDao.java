@@ -17,15 +17,11 @@ public class AccountDao {
 	private static final String SQL_FIND_BY_LOGIN_ID = "SELECT id, login_id, password_hash, name FROM web_accounts WHERE login_id = ?";
 
 	public static Account findByLoginId(String loginId) throws SQLException {
-		// ① DB に接続して、SQL を準備する
-				// try ( ) の中に書いた物は、終わると自動で close される（例外が起きても閉じる）
+		
 		try (Connection con = DBUtil.getConnection();
 			PreparedStatement st = con.prepareStatement(SQL_FIND_BY_LOGIN_ID)) {
-			// ② 1番目の ? に値を入れる（login_id は文字列なので setString）
 			st.setString(1, loginId);
 			
-			// ③ SQL を実行して、結果の表（ResultSet）を受け取る
-			// ※ ? に値を入れる前に実行するとエラーになるので、②のあとに内側の try を書く
 			try (ResultSet rs = st.executeQuery()) {
 				// ④ カーソルを1行目に進める。行があれば true、なければ false
 				// ※ login_id は UNIQUE なので、結果は0件か1件 → while ではなく if でよい
