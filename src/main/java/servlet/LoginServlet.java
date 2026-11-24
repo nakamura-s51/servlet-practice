@@ -26,13 +26,10 @@ public class LoginServlet extends HttpServlet {
 	private static final String LOGIN_JSP = "/WEB-INF/jsp/login.jsp";
 
 	/**
-	 * @see HttpServlet#doGet(HttpServletRequest request, HttpServletResponse response)
+	 * ログイン画面を表示する（ログイン済みの場合は一覧へ redirect）
 	 */
-	// GET：ログイン画面を表示する
-	// ← URL を直接開く、ログインしていない人が /members などを開いたときの redirect、ログアウト後の redirect で来る
 	@Override
 	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-		// すでにログインしている人には、ログイン画面を出さずに一覧へ行ってもらう
 		if (request.getSession().getAttribute(SessionKeys.LOGIN_ACCOUNT) != null) {
 			response.sendRedirect("members");
 			return;
@@ -42,28 +39,21 @@ public class LoginServlet extends HttpServlet {
 
 	
 	/**
-	 * @see HttpServlet#doPost(HttpServletRequest request, HttpServletResponse response)
+	 *ログイン処理を行う
+	 * ※ パスワードが URL や履歴に残らないよう、POST で受け取る
 	 */
-	// POST：「ログイン」ボタンが押された時
-	// ← login.jsp のフォーム（loginId, password）
-	// ※ GET だとパスワードが URL に載り、履歴やログに残ってしまうので、必ず POST にする
 	@Override
 	protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 		
-		// ① 入力値を受け取る
 		String loginId = request.getParameter("loginId");
 		String password = request.getParameter("password");
 		
-		// ② 未入力チェック（空なら DB に聞くまでもない。null のまま進むと verify で NullPointerException）
-				// ※ loginId は isBlank：スペースだけも未入力とみなす
-				// ※ password は isEmpty：スペースもパスワードの文字になりうるので、そのまま照合に回す
-				// ※ null チェックを先に書く（null に対して isBlank() を呼ぶと NullPointerException）
+		// 空白もパスワードの文字になりうるため、password は isEmpty で判定する
 		if (loginId == null || loginId.isBlank() || password == null || password.isEmpty()) {
 			showError(request, response, loginId, "ログインIDとパスワードを入力してください");
 			return;
 		}
 		
-		// ③ ログイン ID でアカウントを探す（いなければ null）
 		Account account;
 		try {
 			account = AccountDao.findByLoginId(loginId);
@@ -71,41 +61,38 @@ public class LoginServlet extends HttpServlet {
 			throw new ServletException(e);
 		}
 		
-		// ④ 照合する（「いない」または「パスワードが違う」なら NG）
-		// ※ || は左が true なら右を実行しない → account が null のとき getPasswordHash() は呼ばれない
-		//   左右を逆に書くと NullPointerException になる
-		// ※ どちらが間違いかは教えない。「ID が違います」と出すと、存在する ID を探る手がかりになる
+		// ※ 存在するログインIDを推測されないよう、どちらの誤りかは表示しない
 		if (account == null || !PasswordUtil.verify(password, account.getPasswordHash())) {
 			showError(request, response, loginId, "ログインIDまたはパスワードが違います");
 			return;
 		}
 		
-		// ==== ここから下は、ログイン成功 ====
-		
-		// ⑤ session を用意する（無ければ作る。無いまま changeSessionId を呼ぶと例外になる）
+		// session が無いと changeSessionId で例外になるため、先に用意する
 		HttpSession session = request.getSession();
 		
-		// ⑥ セッション ID（JSESSIONID）を新しい番号に替える（中身はそのまま）
-		// ※ 攻撃者が先に用意した番号でログインさせ、その番号で成りすます攻撃を防ぐ（セッション固定攻撃）
+		// セッション固定攻撃を防ぐため、ログイン成功時にセッション ID を変更する
 		request.changeSessionId();
 		
-		// ⑦ ハッシュはもう使わないので、session に入れる前に消しておく
-		// ※ DB のデータは変わらない（このオブジェクトの値を null にしただけ）
+		// ハッシュをsessionに残さないよう、格納前に消す
 		account.setPasswordHash(null);
 		
-		// ⑧ 「ログイン中の人」として session に入れる → これがログインした印になる
-		// ※ 次のリクエスト以降も覚えておきたいので、request ではなく session
 		session.setAttribute(SessionKeys.LOGIN_ACCOUNT, account);
-		
-		// ⑨ 一覧へ redirect（PRG パターン。forward だと F5 でパスワードがもう一度送られる）
+		// F5での再送信を防ぐため redirect する(RPG)
 		response.sendRedirect("members");
 	}
 	
-	// ログイン画面に、エラーメッセージを付けて戻す
-	// ※ この画面で1回使うだけなので request + forward
+	/**
+	 * ログイン画面に、エラーメッセージを付けて戻す
+	 * @param request リクエスト
+	 * @param response レスポンス
+	 * @param loginId ログインID
+	 * @param error エラーメッセージ
+	 * @throws ServletException 画面表示に失敗した場合
+	 * @throws IOException 入出力エラー
+	 */
 	private void showError(HttpServletRequest request, HttpServletResponse response, String loginId, String error) throws ServletException, IOException {
 		request.setAttribute("error", error);
-		// ID は入力し直さなくていいように戻す（パスワードは戻さない）
+		// パスワードは画面に戻さない
 		request.setAttribute("loginId", loginId);
 		
 		request.getRequestDispatcher(LOGIN_JSP).forward(request, response);
