@@ -1,5 +1,5 @@
 @charset "UTF-8";
-/* 全面で使うスタイル */
+/* 全画面で使うスタイル */
 
 /* ページ全体 */
 body {
@@ -75,6 +75,14 @@ a {
 	color: #1e7e45;
 }
 
+/* 注意が必要なボタン（削除など） */
+.danger {
+	background-color: #c0392b;
+}
+
+.danger:hover {
+	background-color: #962d22;
+}
 
 
 
