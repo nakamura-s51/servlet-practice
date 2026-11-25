@@ -33,7 +33,7 @@
   <%-- ==== 会員一覧 ==== --%>
   <%-- members.size()：EL では List のメソッドを直接呼べる --%>
   <h2>会員一覧 (${members.size()}名)</h2>
-  <table >
+  <table>
     <tr><th>No</th><th>ID</th><th>名前</th><th>年齢</th><th>メール</th></tr>
     <%-- varStatus="st"：ループの状態。st.count で「今何件目か」（1, 2, 3…） --%>
     <c:forEach var="m" items="${members}" varStatus="st">
