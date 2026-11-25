@@ -24,6 +24,7 @@ table {
 	width: 100%;
 	border-collapse: collapse; /* 隣り合う線を1本にまとめる */
 	background: #fff;
+	margin-top: 16px;
 }
 
 th, td {

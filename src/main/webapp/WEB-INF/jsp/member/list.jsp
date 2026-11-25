@@ -29,7 +29,6 @@
   <form action="logout" method="post">
     <button type="submit">ログアウト</button>
   </form>
-  <p></p>
   
   <%-- ==== 処理結果メッセージ ==== --%>
   <%-- 削除・更新のあと、redirect 前に session に入れたもの（Servlet で request に移し替え済み） --%>
