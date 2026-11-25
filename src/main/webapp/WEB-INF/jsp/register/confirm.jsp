@@ -15,7 +15,7 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8">
+<%@ include file="/WEB-INF/jsp/common/head.jsp" %>
 <title>会員登録 ー 確認</title>
 </head>
 <body>
@@ -24,7 +24,7 @@
 
   <%-- ==== 確認内容 ==== --%>
   <%-- ${member} は request には無いので、session から見つかる（EL は request → session の順に探す） --%>
-  <table border="1">
+  <table >
     <tr><th>名前</th><td><c:out value="${member.name}" /></td></tr>
     <tr><th>年齢</th><td>${member.age}</td></tr>
     <tr><th>メール</th><td><c:out value="${member.email}" /></td></tr>

@@ -16,9 +16,8 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8">
+<%@ include file="/WEB-INF/jsp/common/head.jsp" %>
 <title>会員一覧</title>
-<link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
 </head>
 <body>
   <h1>会員一覧</h1>

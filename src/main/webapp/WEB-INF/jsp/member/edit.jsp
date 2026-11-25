@@ -16,7 +16,7 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8">
+<%@ include file="/WEB-INF/jsp/common/head.jsp" %>
 <title>会員編集</title>
 </head>
 <body>
@@ -25,7 +25,7 @@
   <%-- ==== エラーメッセージ（doPost の入力エラーで戻ってきたときだけ）==== --%>
   <%-- doGet で来たときは errors が無い（null）ので表示されない --%>
   <c:if test="${not empty errors }">
-    <ul style="color:red;">
+    <ul class="error">
       <c:forEach var="e" items="${errors}">
         <li><c:out value="${e}" /></li>
       </c:forEach>

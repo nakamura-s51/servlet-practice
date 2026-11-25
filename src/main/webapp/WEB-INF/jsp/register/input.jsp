@@ -16,7 +16,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-<meta charset="UTF-8">
+<%@ include file="/WEB-INF/jsp/common/head.jsp" %>
 <title>会員登録 ー 入力</title>
 </head>
 <body>
@@ -24,7 +24,7 @@
   
   <%-- ==== エラーメッセージ　==== --%>
   <c:if test="${not empty errors}">
-    <ul style="color:red;">
+    <ul class="error">
       <c:forEach var="e" items="${errors}">
         <li><c:out value="${e}" /></li>
       </c:forEach>
