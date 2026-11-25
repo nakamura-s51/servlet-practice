@@ -17,20 +17,21 @@
 <head>
 <meta charset="UTF-8">
 <title>ログイン</title>
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
 </head>
 <body>
   <h1>ログイン</h1>
   
   <%-- ==== エラーメッセージ（ログイン失敗時だけ） ==== --%>
   <c:if test="${not empty error}">
-    <p style="color:red;"><c:out value="${error}" /></p>
+    <p class="error"><c:out value="${error}" /></p>
   </c:if>
   
   <%-- ====ログインフォーム ==== --%>
   <%-- パスワードをURLに載せないため、必ずpost --%>
   <form action="login" method="post">
     <%-- ユーザー入力を戻すので　c:out でエスケープ（XSS 対策） --%>
-    <p>ログイン ID:<input type="text" name="loginId" value="<c:out value='${loginId}'/>" ></p>
+    <p>ログインID：<input type="text" name="loginId" value="<c:out value='${loginId}'/>" ></p>
     
     <%-- type="password" : 入力した文字が●で表示される（隠すのは画面だけで暗号化では無い）--%>
     <%-- valueは書かない：パスワードをHTMLに埋め込まないため --%>
