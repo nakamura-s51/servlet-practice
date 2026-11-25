@@ -16,7 +16,7 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8">
+<%@ include file="/WEB-INF/jsp/common/head.jsp" %>
 <title>会員一覧</title>
 </head>
 <body>
@@ -29,11 +29,10 @@
     <button type="submit">ログアウト</button>
   </form>
   
-  
   <%-- ==== 処理結果メッセージ ==== --%>
   <%-- 削除・更新のあと、redirect 前に session に入れたもの（Servlet で request に移し替え済み） --%>
   <c:if test="${not empty message}">
-    <p style="color:green;"><c:out value="${message}" /></p>
+    <p class="message"><c:out value="${message}" /></p>
   </c:if>
   
   <%-- ==== 会員一覧の表示 ==== --%>
@@ -44,7 +43,7 @@
     </c:when>
     
     <c:otherwise>
-      <table border="1">
+      <table>
         <tr>
           <th>ID</th>
           <th>名前</th>
@@ -74,7 +73,7 @@
               <%-- ※ ユーザーが書き換えられるので、Servlet 側で数字チェック・件数チェックをしている --%>
                <input type="hidden" name="action" value="delete">
                <input type="hidden" name="id" value="${m.id}">
-               <button type="submit">削除</button>
+               <button type="submit" class="danger">削除</button>
              </form>
            </td>
          </tr>
