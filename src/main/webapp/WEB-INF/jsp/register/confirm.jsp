@@ -24,7 +24,7 @@
 
   <%-- ==== 確認内容 ==== --%>
   <%-- ${member} は request には無いので、session から見つかる（EL は request → session の順に探す） --%>
-  <table >
+  <table>
     <tr><th>名前</th><td><c:out value="${member.name}" /></td></tr>
     <tr><th>年齢</th><td>${member.age}</td></tr>
     <tr><th>メール</th><td><c:out value="${member.email}" /></td></tr>
