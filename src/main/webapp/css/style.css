@@ -1,91 +1,334 @@
 @charset "UTF-8";
-/* 全画面で使うスタイル */
+/* ==========================================================
+   全画面で使うスタイル
+   ※ デザインは AI（Claude）と相談しながら調整したもの
+   ========================================================== */
 
-/* ページ全体 */
+/* ===== 色やサイズをまとめて決めておく（変数） ===== */
+/* :root に書いた --名前 は、どこからでも var(--名前) で使える */
+:root {
+	--primary: #2563eb;          /* メインの色（ボタン・リンク） */
+	--primary-dark: #1d4ed8;     /* マウスを乗せたときの色 */
+	--primary-light: #eff6ff;    /* うすいメインの色（背景用） */
+	--danger: #dc2626;           /* 削除・エラーの色 */
+	--danger-dark: #b91c1c;
+	--danger-light: #fef2f2;
+	--success: #15803d;          /* 成功メッセージの色 */
+	--success-light: #f0fdf4;
+	--text: #1f2937;             /* 文字の色 */
+	--text-sub: #6b7280;         /* 補足の文字の色 */
+	--border: #e5e7eb;           /* 線の色 */
+	--bg: #f3f4f6;               /* ページの背景 */
+	--sidebar: #111827;          /* サイドメニューの背景 */
+	--radius: 8px;               /* 角の丸さ */
+}
+
+/* ===== ページ全体 ===== */
+* {
+	box-sizing: border-box;      /* 幅に padding と枠線を含める（width:100% ではみ出さない） */
+}
+
 body {
-	max-width: 800px;
-	margin: 0 auto;  /* 上下0 左右は自動 → 中央に寄る */
-	padding: 24px;
-	color: #333;
-	background-color: #f7f8fa;
-	font-family: sans-serif;
-	line-height: 1.6;
+	margin: 0;
+	color: var(--text);
+	background: var(--bg);
+	font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", sans-serif;
+	font-size: 15px;
+	line-height: 1.7;
 }
 
-/* 見出し */
+/* ===== 画面の枠（左：サイドメニュー、右：中身） ===== */
+.layout {
+	display: flex;               /* サイドメニューと中身を横に並べる */
+	min-width: 1000px;           /* これより狭くしても形を変えない（はみ出た分は横スクロール） */
+	min-height: 100vh;           /* 画面の高さいっぱいまで伸ばす */
+}
+
+/* ===== サイドメニュー（sidebar.jsp） ===== */
+.sidebar {
+	display: flex;
+	flex-direction: column;      /* 中身を縦に並べる */
+	width: 220px;
+	flex-shrink: 0;              /* 画面が狭くても、メニューの幅を縮めない */
+	padding: 24px 14px;
+	color: #9ca3af;
+	background: var(--sidebar);
+}
+
+/* アプリ名（左に小さい四角のマークを付ける） */
+.sidebar-title {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin: 0 10px 28px;
+	color: #fff;
+	font-size: 17px;
+	font-weight: bold;
+	letter-spacing: 0.05em;
+}
+
+.sidebar-title::before {
+	content: "";                 /* 文字は無し。四角い飾りだけ作る */
+	width: 22px;
+	height: 22px;
+	border-radius: 6px;
+	background: var(--primary);
+}
+
+/* メニューの各リンク */
+.sidebar a {
+	display: block;              /* 1行まるごとをクリックできるようにする */
+	margin-bottom: 4px;
+	padding: 9px 14px;
+	border-radius: 6px;
+	color: #d1d5db;
+	text-decoration: none;       /* 下線を消す */
+	transition: background 0.15s;  /* 色の変化をなめらかにする */
+}
+
+/* マウスを乗せたとき */
+.sidebar a:hover {
+	color: #fff;
+	background: #1f2937;
+}
+
+/* 今いる画面のメニュー（左に青い線） */
+.sidebar a.active {
+	color: #fff;
+	background: #1f2937;
+	box-shadow: inset 3px 0 0 var(--primary);  /* 内側の左に3pxの線を描く */
+}
+
+/* ログイン中の人とログアウト（メニューの一番下に置く） */
+.sidebar-user {
+	margin-top: auto;            /* 上の余白を自動で最大にする → 一番下に押し下げる */
+	padding: 16px 10px 0;
+	border-top: 1px solid #1f2937;
+	color: #e5e7eb;
+	font-size: 14px;
+}
+
+.sidebar-user form {
+	margin: 0;
+}
+
+/* ログアウトボタン：枠だけにして目立たせすぎない */
+.sidebar-user button {
+	width: 100%;
+	margin-top: 10px;
+	border: 1px solid #374151;
+	color: #d1d5db;
+	background: transparent;
+}
+
+.sidebar-user button:hover {
+	color: #fff;
+	background: #1f2937;
+}
+
+/* ===== 中身のエリア ===== */
+.content {
+	flex: 1;                     /* 残りの幅を全部使う */
+	min-width: 0;                /* 表が長くても、はみ出さずに縮められるようにする */
+	padding: 40px 48px;
+}
+
+/* ===== 白いカード（各画面の中身をのせる箱） ===== */
+.card {
+	max-width: 880px;
+	padding: 32px 36px;
+	background: #fff;
+	border: 1px solid var(--border);
+	border-radius: 12px;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);  /* ごくうすい影 */
+}
+
+/* ログイン画面の小さいカード（メニューが無いので真ん中に置く） */
+.card.narrow {
+	max-width: 400px;
+	margin: 12vh auto 0;         /* 画面の高さの12%だけ下げて、左右は中央 */
+}
+
+/* ===== 見出し ===== */
 h1 {
-	padding-bottom: 8px;
-	border-bottom: 3px solid #2f6f9f;
-	font-size: 24px;
+	margin: 0 0 24px;
+	font-size: 22px;
+	letter-spacing: 0.02em;
 }
 
-/* 表 */
+h2 {
+	margin: 32px 0 8px;
+	font-size: 17px;
+}
+
+/* 見出しとボタンを左右に並べる行（会員一覧の「新規登録」など） */
+.page-header {
+	display: flex;
+	justify-content: space-between;  /* 左端と右端に分ける */
+	align-items: center;
+	margin-bottom: 24px;
+}
+
+.page-header h1 {
+	margin: 0;
+}
+
+/* ===== 表 ===== */
 table {
 	width: 100%;
-	border-collapse: collapse; /* 隣り合う線を1本にまとめる */
-	background: #fff;
-	margin-top: 16px;
+	border-collapse: collapse;   /* 隣り合う線を1本にまとめる */
+	margin-top: 8px;
+	font-size: 14px;
 }
 
 th, td {
-	padding: 8px 12px;
-	border: 1px solid #ddd;
-	text-align: center;
+	padding: 12px 14px;
+	border-bottom: 1px solid var(--border);  /* 横線だけにしてすっきり見せる */
+	text-align: left;
+	white-space: nowrap;         /* 文字を途中で折り返さない（1文字ずつ縦に並ぶのを防ぐ） */
 }
 
 th {
-	color: #fff;
-	background: #2f6f9f;
+	color: var(--text-sub);
+	background: #f9fafb;
+	font-size: 13px;
+	font-weight: bold;
 }
 
-/* 入力欄（[type="..."]は、その種類のinputだけに効く）*/
+/* マウスを乗せた行に色を付ける */
+tr:hover td {
+	background: #f9fafb;
+}
+
+/* 確認画面のように、th が行の左にある表 */
+table.detail th {
+	width: 140px;
+}
+
+/* ===== 入力フォーム ===== */
+/* 「名前：[入力欄]」の1行を、ラベルと入力欄の2列にそろえる */
+.card form p {
+	display: grid;
+	grid-template-columns: 8em 1fr;  /* 左：ラベル（8文字分）、右：残り全部 */
+	align-items: center;
+	gap: 12px;
+	margin: 0 0 16px;
+	white-space: nowrap;         /* ラベルを途中で折り返さない */
+}
+
+/* ログイン画面は幅が狭いので、ラベルを上、入力欄を下にする */
+.card.narrow form p {
+	grid-template-columns: 1fr;
+	gap: 4px;
+}
+
 input[type="text"], input[type="password"] {
-	padding: 6px 8px;
-	border: 1px solid #bbb;
-	border-radius: 4px;
-	font-size: 16px;
+	width: 100%;
+	padding: 10px 12px;
+	border: 1px solid #d1d5db;
+	border-radius: var(--radius);
+	font-size: 15px;
+	transition: border-color 0.15s, box-shadow 0.15s;
 }
 
-/* ボタン */
-button {
-	padding: 6px 16px;
-	border: none;
-	border-radius: 4px;
+/* 入力中の欄：青い枠と、うすい青のふち */
+input[type="text"]:focus, input[type="password"]:focus {
+	outline: none;               /* ブラウザの標準の枠を消して、下で自分で付ける */
+	border-color: var(--primary);
+	box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+/* ===== ボタン ===== */
+button, .btn {
+	display: inline-block;
+	padding: 9px 20px;
+	border: 1px solid transparent;
+	border-radius: var(--radius);
 	color: #fff;
-	background: #2f6f9f;
+	background: var(--primary);
 	font-size: 14px;
+	font-weight: bold;
+	line-height: 1.4;
+	text-decoration: none;       /* .btn をリンクに付けたときの下線を消す */
 	cursor: pointer;
+	transition: background 0.15s;
 }
 
-/* マウスを乗せた時 */
-button:hover {
-	background: #24587f;
+button:hover, .btn:hover {
+	background: var(--primary-dark);
 }
 
-/* リンク */
-a {
-	color: #2f6f9f;
+/* ログイン画面のボタンは横いっぱい */
+.card.narrow button {
+	width: 100%;
+	margin-top: 8px;
+	padding: 11px;
 }
 
-/* メッセージ（class="error" のように、JSP で指定して使う） */
-.error {
-	color: #c0392b;
+/* 控えめなボタン（戻る・編集など）：白地に枠線 */
+button.secondary, .btn.secondary {
+	color: var(--text);
+	background: #fff;
+	border-color: #d1d5db;
 }
 
-.message {
-	color: #1e7e45;
+button.secondary:hover, .btn.secondary:hover {
+	background: #f9fafb;
+}
+
+/* 小さいボタン（表の中の操作） */
+.btn.small, button.small {
+	padding: 5px 12px;
+	font-size: 13px;
 }
 
 /* 注意が必要なボタン（削除など） */
 .danger {
-	background-color: #c0392b;
+	background-color: var(--danger);
 }
 
 .danger:hover {
-	background-color: #962d22;
+	background-color: var(--danger-dark);
 }
 
+/* ボタンを横に並べる行 */
+.actions {
+	display: flex;
+	flex-wrap: wrap;             /* 入りきらなければ折り返す */
+	gap: 10px;
+	margin-top: 24px;
+}
 
+.actions form {
+	margin: 0;
+}
 
+/* ===== リンク ===== */
+a {
+	color: var(--primary);
+}
 
+/* ===== メッセージ（左に色の線がある帯） ===== */
+.error, .message {
+	margin: 0 0 20px;
+	padding: 12px 16px;
+	border-left: 4px solid;      /* 線の色は下の color と同じになる */
+	border-radius: 0 var(--radius) var(--radius) 0;
+	font-size: 14px;
+}
+
+.error {
+	color: var(--danger);
+	background: var(--danger-light);
+}
+
+.message {
+	color: var(--success);
+	background: var(--success-light);
+}
+
+/* エラーが複数のときの ul：点の位置を整える */
+ul.error {
+	padding-left: 36px;
+}
 
