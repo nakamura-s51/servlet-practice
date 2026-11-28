@@ -1,6 +1,6 @@
 <%--
 会員編集画面
-呼び出しもと：MemberEditServlet#doGet / #doPost(入力エラー時)
+呼び出し元：MemberEditServlet#doGet / #doPost(入力エラー時)
 
 [request]
  member : Member      編集対象の会員（入力エラー時は入力値）

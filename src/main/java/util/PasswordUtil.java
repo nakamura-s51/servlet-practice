@@ -11,7 +11,7 @@ import javax.crypto.spec.PBEKeySpec;
 
 /**
  * パスワードのハッシュ化と照合
- * 保存形式：ソルト(Base64):ハッシュ(Base64)」
+ * 保存形式：ソルト(Base64):ハッシュ(Base64)
  */
 public class PasswordUtil {
 	private static final String ALGORITHM = "PBKDF2WithHmacSHA256";
@@ -23,7 +23,6 @@ public class PasswordUtil {
 	 * パスワードをハッシュ化する（登録時に使う）
 	 * @param password　平文のパスワード
 	 * @return　「ソルト：ハッシュ」の文字列（DBのpassword_hash に保存する）
-	 * @throws InvalidKeySpecException 
 	 */
 	public static String hash(String password) {
 		// ① ソルトを入れる箱を用意する（この時点では 0 が16個並んでいるだけ）
@@ -50,7 +49,6 @@ public class PasswordUtil {
 	 * @param password　入力されたパスワード
 	 * @param stored　DBのpassword_hash(「ソルト：ハッシュ」)
 	 * @return　一致すれば true
-	 * @throws InvalidKeySpecException 
 	 */
 	public static boolean verify(String password, String stored) {
 		// ① 「ソルト:ハッシュ」を「:」で2つに分ける → parts[0]=ソルト、parts[1]=ハッシュ
@@ -108,9 +106,8 @@ public class PasswordUtil {
 	
 	/**
 	 * 初期アカウント用のハッシュを作るためのmain（Web アプリからは呼ばれない）
-	 * Eclipceで右クリック→実行→Javaアプリケーション
-	 * @param args
-	 * @throws InvalidKeySpecException 
+	 * Eclipseで右クリック→実行→Javaアプリケーション
+	 * @param args 使わない
 	 */
 	public static void main(String[] args) {
 		String hash = PasswordUtil.hash("password123");

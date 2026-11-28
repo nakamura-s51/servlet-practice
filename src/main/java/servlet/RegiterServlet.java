@@ -31,13 +31,12 @@ public class RegiterServlet extends HttpServlet {
 	private static final long serialVersionUID = 1L;
    
 	/**
-	 * @see HttpServlet#doGet(HttpServletRequest request, HttpServletResponse response)
+	 * 画面を表示するだけ（入力画面 or 完了画面）。データは変えない
 	 */
-	// GET:画面を表示するだけ　（入力画面　or　完了画面）。データは変えない
 	@Override
 	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 			
-		/// URL の ?action=xx（無ければ null → 入力画面）
+		// URL の ?action=xx（無ければ null → 入力画面）
 		String action = request.getParameter("action");
 		
 		if ("done".equals(action)) {
@@ -63,8 +62,10 @@ public class RegiterServlet extends HttpServlet {
 		}
 	}
 
-	// POST:ボタンが押された時の処理（確認・戻る・登録）
-	// ※ どのボタンかは、各フォームの hidden の action で判断する
+	/**
+	 * ボタンが押された時の処理（確認・戻る・登録）
+	 * ※ どのボタンかは、各フォームの hidden の action で判断する
+	 */
 	@Override
 	protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 		String action = request.getParameter("action");
@@ -95,7 +96,7 @@ public class RegiterServlet extends HttpServlet {
 				}
 			}
 								
-			// ③　振り分け
+			// ③ 振り分け
 			if (!errors.isEmpty()) {
 				// NG → 入力画面に戻す（エラーと入力値は、この画面で使うだけなので request）
 				request.setAttribute("errors", errors);
@@ -159,12 +160,12 @@ public class RegiterServlet extends HttpServlet {
 	}
 
 	/**
-	 * // JSP への forward をまとめたもの（register フォルダの JSP 名だけ渡せばよい）
-	 * @param request
-	 * @param response
-	 * @param page
-	 * @throws IOException
-	 * @throws ServletException
+	 * JSP への forward をまとめたもの（register フォルダの JSP 名だけ渡せばよい）
+	 * @param request リクエスト
+	 * @param response レスポンス
+	 * @param page JSP のファイル名（例：input.jsp）
+	 * @throws IOException 入出力エラー
+	 * @throws ServletException 画面表示に失敗した場合
 	 */
 	private void forward(HttpServletRequest request, HttpServletResponse response, String page) throws  IOException, ServletException {
 		request.getRequestDispatcher("/WEB-INF/jsp/register/" + page).forward(request, response);

@@ -18,10 +18,10 @@ public class Logout extends HttpServlet {
 	private static final long serialVersionUID = 1L;
 
 	/**
-	 * @see HttpServlet#doPost(HttpServletRequest request, HttpServletResponse response)
+	 * ログアウトする（「ログアウト」ボタンが押された時）
+	 * ※ 状態を変える操作なので POST（リンクだと、先読みなどで勝手にログアウトされる恐れがある）
 	 */
-	// POST：「ログアウト」ボタンが押された時
-	// ※ 状態を変える操作なので POST（リンクだと、先読みなどで勝手にログアウトされる恐れがある）
+	@Override
 	protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 		
 		// false：session が無ければ null を返す（捨てるためだけに、新しく作る必要はない）

@@ -17,7 +17,10 @@ import util.SessionKeys;
 import validator.MemberValidator;
 
 /**
- * Servlet implementation class MemberEditServlet
+ * 会員の編集（編集画面の表示と更新）
+ * GET  /member-edit?id=xx                   → 編集画面を表示
+ * POST /member-edit（id, name, age, email）  → 更新して、一覧へ redirect
+ *                                              （入力エラーなら編集画面に戻す）
  */
 @WebServlet("/member-edit")
 public class MemberEditServlet extends HttpServlet {
@@ -25,10 +28,9 @@ public class MemberEditServlet extends HttpServlet {
 	private static final String EDIT_JSP = "/WEB-INF/jsp/member/edit.jsp";
        
 	/**
-	 * @see HttpServlet#doGet(HttpServletRequest request, HttpServletResponse response)
+	 * 編集画面を表示する（現在の値を DB から読み込んで、フォームに入れておく）
+	 * ← list.jsp の「編集」リンク（member-edit?id=xx）から来る
 	 */
-	// GET：編集画面を表示する（現在の値を DB から読み込んで、フォームに入れておく）
-	// ← list.jsp の「編集」リンク（member-edit?id=xx）から来る
 	@Override
 	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 		// try の中で代入して try の外（下の if）で使うので、try の外で宣言しておく
@@ -54,7 +56,7 @@ public class MemberEditServlet extends HttpServlet {
 			//   → そこで session の message を取り出して一覧画面に表示する
 			response.sendRedirect("members");
 			// sendRedirect は処理を止めないので、ここで doGet を終わらせる
-						// ※ return が無いと下の forward まで進み、「返事は1回だけ」に違反してエラー
+			// ※ return が無いと下の forward まで進み、「返事は1回だけ」に違反してエラー
 			return;
 			
 		} catch (SQLException e) {
@@ -85,10 +87,9 @@ public class MemberEditServlet extends HttpServlet {
 	
 	
 	/**
-	 * @see HttpServlet#doPost(HttpServletRequest request, HttpServletResponse response)
+	 * 会員を更新する（「更新する」ボタンが押された時）
+	 * ← edit.jsp のフォーム（hidden の id ＋ name / age / email）
 	 */
-	// POST:「更新する」ボタンが押された時
-	// ← edit.jsp のフォーム（hidden の id ＋ name / age / email）
 	@Override
 	protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 		
@@ -153,8 +154,16 @@ public class MemberEditServlet extends HttpServlet {
 		response.sendRedirect("members");
 	}
 	
-	// エラーがあった時は、入力値とエラーを持たせて編集画面へ戻す
-	// ※ redirect だと request が消えて入力値が失われるので forward
+	/**
+	 * エラーがあった時は、入力値とエラーを持たせて編集画面へ戻す
+	 * ※ redirect だと request が消えて入力値が失われるので forward
+	 * @param request リクエスト
+	 * @param response レスポンス
+	 * @param member 入力値
+	 * @param errors エラーメッセージのリスト
+	 * @throws ServletException 画面表示に失敗した場合
+	 * @throws IOException 入出力エラー
+	 */
 	private void showError(HttpServletRequest request, HttpServletResponse response, Member member, List<String> errors) throws ServletException, IOException {
 		request.setAttribute("member", member); // edit.jsp で入力値を表示し直す
 		request.setAttribute("errors", errors); // edit.jsp で赤字のエラーを表示

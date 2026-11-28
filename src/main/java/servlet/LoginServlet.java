@@ -39,7 +39,7 @@ public class LoginServlet extends HttpServlet {
 
 	
 	/**
-	 *ログイン処理を行う
+	 * ログイン処理を行う
 	 * ※ パスワードが URL や履歴に残らないよう、POST で受け取る
 	 */
 	@Override
@@ -77,7 +77,7 @@ public class LoginServlet extends HttpServlet {
 		account.setPasswordHash(null);
 		
 		session.setAttribute(SessionKeys.LOGIN_ACCOUNT, account);
-		// F5での再送信を防ぐため redirect する(RPG)
+		// F5での再送信を防ぐため redirect する(PRG)
 		response.sendRedirect("members");
 	}
 	
