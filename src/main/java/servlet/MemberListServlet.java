@@ -23,10 +23,9 @@ public class MemberListServlet extends HttpServlet {
 	private static final long serialVersionUID = 1L;
 
 	/**
-	 * @see HttpServlet#doGet(HttpServletRequest request, HttpServletResponse response)
+	 * 会員一覧を表示する
+	 * ← URL を直接開く、edit.jsp の「一覧へ戻る」、削除・更新後などの redirect で来る
 	 */
-	// GET:会員一覧を表示する
-	// ← URL を直接開く、edit.jsp の「一覧へ戻る」、削除・更新後などの redirect で来る
 	@Override
 	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 		// ==== フラッシュメッセージ（「削除しました」など）====
@@ -59,10 +58,9 @@ public class MemberListServlet extends HttpServlet {
 
 	
 	/**
-	 * @see HttpServlet#doPost(HttpServletRequest request, HttpServletResponse response)
+	 * 会員を削除する（削除ボタンが押された時）
+	 * ← list.jsp の削除フォーム（hidden で action=delete と id が送られてくる）
 	 */
-	// POST 削除buttonが押された時
-	// ← list.jsp の削除フォーム（hidden で action=delete と id が送られてくる）
 	@Override
 	protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 		
