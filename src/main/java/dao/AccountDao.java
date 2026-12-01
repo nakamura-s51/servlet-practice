@@ -9,34 +9,57 @@ import model.Account;
 
 /**
  * web_accounts テーブルとやり取りするクラス
- * 【役割】Servlet の代わりに SQL を実行し、結果を Account に詰めて返す
+ * 【役割】Service から受け取ったコネクションで SQL を実行し、結果を Account に詰めて返す
+ * ※ コネクションの取得・close は Service で行う（DAO では行わない）
+ * ※ 例外は DAO ではつかまえず、呼び出し元（Service）に任せる
  */
 public class AccountDao {
-	// パスワードはソルト付きハッシュのため、SQLの条件に含めない
-	private static final String SQL_FIND_BY_LOGIN_ID = "SELECT id, login_id, password_hash, name FROM web_accounts WHERE login_id = ?";
+	
+	/** ログインIDでアカウントを1件取得するSQL */
+	private static final String SQL_FIND_BY_LOGIN_ID = "SELECT ID, LOGIN_ID, PASSWORD_HASH, NAME FROM WEB_ACCOUNTS WHERE LOGIN_ID = ?";
 
 	/**
-	 * 指定したログインIDでアカウントを１件取得する
-	 * @param loginId ログインID
-	 * @return　アカウント情報（該当するアカウントがいなければ null）
-	 * @throws SQLException DBエラー
+	 * ログインIDからアカウントを1件取得する
+	 * @param con	コネクション
+	 * @param loginId	ログインID
+	 * @return	ログインIDから取得したアカウント（アカウントが見つからない時はnullを返す）
+	 * @throws Exception	予期せぬ例外
 	 */
-	public static Account findByLoginId(String loginId) throws SQLException {
-		try (Connection con = DBUtil.getConnection();
-			PreparedStatement st = con.prepareStatement(SQL_FIND_BY_LOGIN_ID)) {
-			st.setString(1, loginId);
+	public static Account findByLoginId(Connection con, String loginId) throws Exception {
+		// SQL実行オブジェクトの変数を用意する
+		PreparedStatement ps = null;
+		
+		try {
+			// SQL文を準備する
+			ps = con.prepareStatement(SQL_FIND_BY_LOGIN_ID);
+			// SQLにログインIDをセットする
+			ps.setString(1, loginId);
+			// SQLを実行し結果を取得する
+			ResultSet rs = ps.executeQuery();
 			
-			try (ResultSet rs = st.executeQuery()) {
-				if (rs.next()) {
-					Account account = new Account();
-					account.setId(rs.getInt("id"));
-					account.setLoginId(rs.getString("login_id"));
-					account.setPasswordHash(rs.getString("password_hash"));
-					account.setName(rs.getString("name"));
-				
-					return account;
+			// 結果の1行があれば
+			if (rs.next()) {
+				// 戻り値を生成する
+				Account account = new Account();
+				// アカウントID・ログインID・ハッシュ化されたパスワード・アカウント名を結果から取り出しセットする
+				account.setId(rs.getInt("ID"));
+				account.setLoginId(rs.getString("LOGIN_ID"));
+				account.setPasswordHash(rs.getString("PASSWORD_HASH"));
+				account.setName(rs.getString("NAME"));
+				// アカウントを返す
+				return account;
+			}
+			// 検索結果がなければnullを返す
+			return null;
+		} finally {
+			// psがnullでなければ閉じる（rsも一緒に閉じられる）
+			if (ps != null) {
+				try {
+					ps.close();
+				} catch (SQLException e) {
+					// 例外の内容を出力する
+					e.printStackTrace();
 				}
-				return null;
 			}
 		}
 	}

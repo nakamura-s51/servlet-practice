@@ -11,168 +11,287 @@ import model.Member;
 
 /**
  * web_members テーブルとやり取りするクラス
- * 【役割】Servlet の代わりに SQL を実行し、結果を Member に詰めて返す
+ * 【役割】Service から受け取ったコネクションで SQL を実行し、結果を Member に詰めて返す
+ * ※ コネクションの取得・close、commit / rollback は Service で行う（DAO では行わない）
+ * ※ 例外は DAO ではつかまえず、呼び出し元（Service）に任せる
  */
 public class MemberDao {
 
-	
-	private static final String SQL_INSERT = "INSERT INTO web_members (name, age, email) VALUES (?, ?, ?)";
-	private static final String SQL_FIND_ALL = "SELECT id, name, age, email FROM web_members ORDER BY id";
-	private static final String SQL_EXISTS_EMAIL = "SELECT EXISTS (SELECT 1 FROM web_members WHERE email = ?)";
-	private static final String SQL_DELETE = "DELETE FROM web_members WHERE id = ? ";
-	private static final String SQL_FIND_BY_ID = "SELECT id, name, age, email FROM web_members WHERE id = ?";
-	private static final String SQL_UPDATE = "UPDATE web_members SET name = ?, age = ?, email = ? WHERE id = ?";
-	private static final String SQL_EXISTS_EMAIL_EXCEPT_ID = "SELECT EXISTS (SELECT 1 FROM web_members WHERE email = ? AND id != ?)"; 
-	
+	/** 会員を登録するSQL */
+	private static final String SQL_INSERT = "INSERT INTO WEB_MEMBERS (NAME, AGE, EMAIL) VALUES (?, ?, ?)";
+	/** 会員を全件取得するSQL */
+	private static final String SQL_FIND_ALL = "SELECT ID, NAME, AGE, EMAIL FROM WEB_MEMBERS ORDER BY ID";
+	/** メールアドレスがすでに使われているかを調べるSQL */
+	private static final String SQL_EXISTS_EMAIL = "SELECT EXISTS (SELECT 1 FROM WEB_MEMBERS WHERE EMAIL = ?)";
+	/** 会員を削除するSQL */
+	private static final String SQL_DELETE = "DELETE FROM WEB_MEMBERS WHERE ID = ?";
+	/** IDで会員を1件取得するSQL */
+	private static final String SQL_FIND_BY_ID = "SELECT ID, NAME, AGE, EMAIL FROM WEB_MEMBERS WHERE ID = ?";
+	/** 会員を更新するSQL */
+	private static final String SQL_UPDATE = "UPDATE WEB_MEMBERS SET NAME = ?, AGE = ?, EMAIL = ? WHERE ID = ?";
+	/** 自分以外に、同じメールアドレスの会員がいるかを調べるSQL */
+	private static final String SQL_EXISTS_EMAIL_EXCEPT_ID = "SELECT EXISTS (SELECT 1 FROM WEB_MEMBERS WHERE EMAIL = ? AND ID != ?)";
+
 	/**
 	 * 会員を1件登録する
-	 * @param member　登録する会員情報（idはDBが自動でつけるので不要）
-	 * @throws SQLException　DBエラー（メールの重複の時はSQLIntegrityConstraintViolationException）
+	 * @param con コネクション（Service から受け取る）
+	 * @param member 登録する会員情報（idはDBが自動でつけるので不要）
+	 * @throws Exception DBエラー（メールの重複の時はSQLIntegrityConstraintViolationException）
 	 */
-	public static void insert(Member member) throws SQLException {
-		
-		try (Connection con = DBUtil.getConnection();
-			
-			PreparedStatement ps = con.prepareStatement(SQL_INSERT)) {
-			
-			ps.setString(1, member.getName()); 
+	public static void insert(Connection con, Member member) throws Exception {
+		// SQLを実行する変数を用意する
+		PreparedStatement ps = null;
+		try {
+			// SQLを準備する
+			ps = con.prepareStatement(SQL_INSERT);
+			// SQLに名前・年齢・メールアドレスをセットする
+			ps.setString(1, member.getName());
 			ps.setInt(2, member.getAge());
 			ps.setString(3, member.getEmail());
+			// SQLを実行する
 			ps.executeUpdate();
+		} finally {
+			// psがnullでなければ閉じる
+			if (ps != null) {
+				try {
+					ps.close();
+				} catch (SQLException e) {
+					// 例外の内容を出力する
+					e.printStackTrace();
+				}
+			}
 		}
 	}
-	
+
 	/**
 	 * 全会員を ID 順に取得する
-	 * @return　会員のリスト（0件の時は空のリスト、nullは返さない）
-	 * @throws SQLException　DBエラー
+	 * @param con コネクション（Service から受け取る）
+	 * @return 会員のリスト（0件の時は空のリスト、nullは返さない）
+	 * @throws Exception DBエラー
 	 */
-	public static List<Member> findAll() throws SQLException {
+	public static List<Member> findAll(Connection con) throws Exception {
+		// 会員を入れるリストを生成する
 		List<Member> members = new ArrayList<>();
-		
-		try (Connection con = DBUtil.getConnection();
-		     PreparedStatement ps = con.prepareStatement(SQL_FIND_ALL);
-			ResultSet rs = ps.executeQuery()) {
-			
-		    while (rs.next()) {
-		    	Member m = new Member();
-		    	m.setId(rs.getInt("id"));
-		    	m.setName(rs.getString("name"));
-		    	m.setAge(rs.getInt("age"));
-		    	m.setEmail(rs.getString("email"));
-		    	members.add(m);
-		    }
+		// SQLを実行する変数を用意する
+		PreparedStatement ps = null;
+		try {
+			// SQLを準備する
+			ps = con.prepareStatement(SQL_FIND_ALL);
+			// SQLを実行し、結果を取得する
+			ResultSet rs = ps.executeQuery();
+			// 結果を1行ずつ取り出す
+			while (rs.next()) {
+				// 会員を生成する
+				Member member = new Member();
+				// 会員に値をセットする
+				member.setId(rs.getInt("ID"));
+				member.setName(rs.getString("NAME"));
+				member.setAge(rs.getInt("AGE"));
+				member.setEmail(rs.getString("EMAIL"));
+				// リストに会員を追加する
+				members.add(member);
+			}
+			// リストを返す
+			return members;
+		} finally {
+			// psがnullでなければ閉じる（rsも一緒に閉じる）
+			if (ps != null) {
+				try {
+					ps.close();
+				} catch (SQLException e) {
+					// 例外の内容を出力する
+					e.printStackTrace();
+				}
+			}
 		}
-		return members;
 	}
-	
+
 	/**
 	 * 同じメールアドレスの会員が、すでに登録されているか（新規登録用）
 	 * ※ 更新のときは、自分自身を除いて調べる existsByEmailExceptId を使う
+	 * @param con コネクション（Service から受け取る）
 	 * @param email 調べたいメールアドレス
-	 * @return　存在する：true 、存在しない：false
-	 * @throws SQLException DBエラー
+	 * @return 存在する：true、存在しない：false
+	 * @throws Exception DBエラー
 	 */
-	public static boolean existsByEmail(String email) throws SQLException {
+	public static boolean existsByEmail(Connection con, String email) throws Exception {
+		// SQLを実行する変数を用意する
+		PreparedStatement ps = null;
+		// 戻り値の変数を用意する（見つからなければ false のまま）
 		boolean exists = false;
-		try (Connection con = DBUtil.getConnection();
-			PreparedStatement ps = con.prepareStatement(SQL_EXISTS_EMAIL)) {
+		try {
+			// SQLを準備する
+			ps = con.prepareStatement(SQL_EXISTS_EMAIL);
+			// SQLにメールアドレスをセットする
 			ps.setString(1, email);
-			
-			try (ResultSet rs = ps.executeQuery()) {
-				if (rs.next()) {
-					exists =  rs.getBoolean(1);	
+			// SQLを実行し、結果を取得する
+			ResultSet rs = ps.executeQuery();
+			// 結果の1行目があれば
+			if (rs.next()) {
+				// 結果から、存在するかどうかを取得する
+				exists = rs.getBoolean(1);
+			}
+			// 存在するかどうかを返す
+			return exists;
+		} finally {
+			// psがnullでなければ閉じる（rsも一緒に閉じる）
+			if (ps != null) {
+				try {
+					ps.close();
+				} catch (SQLException e) {
+					// 例外の内容を出力する
+					e.printStackTrace();
 				}
 			}
 		}
-		return exists;
 	}
-	
-	
+
 	/**
 	 * 指定したIDの会員を1件削除する
-	 * @param id　削除する会員のID
-	 * @return　削除件数（1：削除できた、　0：そのIDの会員がいなかった）
-	 * @throws SQLException　DBエラー
+	 * @param con コネクション（Service から受け取る）
+	 * @param id 削除する会員のID
+	 * @return 削除件数（1：削除できた、0：そのIDの会員がいなかった）
+	 * @throws Exception DBエラー
 	 */
-	public static int delete(int id) throws SQLException {
-		try (Connection con = DBUtil.getConnection();
-			PreparedStatement ps = con.prepareStatement(SQL_DELETE)) {
+	public static int delete(Connection con, int id) throws Exception {
+		// SQLを実行する変数を用意する
+		PreparedStatement ps = null;
+		try {
+			// SQLを準備する
+			ps = con.prepareStatement(SQL_DELETE);
+			// SQLに削除する会員のIDをセットする
 			ps.setInt(1, id);
+			// SQLを実行し、削除件数を返す
 			return ps.executeUpdate();
-		} 
-	}
-	
-	/**
-	 * 指定したIDで１件取得する
-	 * @param id　取得する会員のID
-	 * @return　会員情報（該当する会員がいなければ null）
-	 * @throws SQLException　DBエラー
-	 */
-	public static Member findById(int id) throws SQLException {
-		try (Connection con = DBUtil.getConnection();
-			PreparedStatement st = con.prepareStatement(SQL_FIND_BY_ID)) {
-			st.setInt(1, id);
-			
-			try (ResultSet rs = st.executeQuery()) {
-			if (rs.next()) {
-				Member member = new Member();				
-				member.setId(rs.getInt("id"));
-				member.setName(rs.getString("name"));
-				member.setAge(rs.getInt("age"));
-				member.setEmail(rs.getString("email"));
-				return member;
+		} finally {
+			// psがnullでなければ閉じる
+			if (ps != null) {
+				try {
+					ps.close();
+				} catch (SQLException e) {
+					// 例外の内容を出力する
+					e.printStackTrace();
 				}
-			return null;
 			}
 		}
 	}
-	
+
+	/**
+	 * 指定したIDの会員を1件取得する
+	 * @param con コネクション（Service から受け取る）
+	 * @param id 取得する会員のID
+	 * @return 会員情報（該当する会員がいなければ null）
+	 * @throws Exception DBエラー
+	 */
+	public static Member findById(Connection con, int id) throws Exception {
+		// SQLを実行する変数を用意する
+		PreparedStatement ps = null;
+		try {
+			// SQLを準備する
+			ps = con.prepareStatement(SQL_FIND_BY_ID);
+			// SQLに取得する会員のIDをセットする
+			ps.setInt(1, id);
+			// SQLを実行し、結果を取得する
+			ResultSet rs = ps.executeQuery();
+			// 結果の1行目があれば
+			if (rs.next()) {
+				// 会員を生成する
+				Member member = new Member();
+				// 会員に値をセットする
+				member.setId(rs.getInt("ID"));
+				member.setName(rs.getString("NAME"));
+				member.setAge(rs.getInt("AGE"));
+				member.setEmail(rs.getString("EMAIL"));
+				// 会員を返す
+				return member;
+			}
+			// 見つからなかったので null を返す
+			return null;
+		} finally {
+			// psがnullでなければ閉じる（rsも一緒に閉じる）
+			if (ps != null) {
+				try {
+					ps.close();
+				} catch (SQLException e) {
+					// 例外の内容を出力する
+					e.printStackTrace();
+				}
+			}
+		}
+	}
+
 	/**
 	 * 自分以外に、同じメールアドレスの会員がいるか（更新用）
 	 * ※ 自分を除かないと、メールを変えずに更新したとき「自分自身」と重複してエラーになる
-	 * @param email　入力されたメールアドレス（変更後）
-	 * @param id　自分（更新対象）の会員 ID
+	 * @param con コネクション（Service から受け取る）
+	 * @param email 入力されたメールアドレス（変更後）
+	 * @param id 自分（更新対象）の会員ID
 	 * @return 存在する：true、存在しない：false
-	 * @throws SQLException　DBエラー
+	 * @throws Exception DBエラー
 	 */
-	public static boolean existsByEmailExceptId(String email, int id) throws SQLException {
+	public static boolean existsByEmailExceptId(Connection con, String email, int id) throws Exception {
+		// SQLを実行する変数を用意する
+		PreparedStatement ps = null;
+		// 戻り値の変数を用意する（見つからなければ false のまま）
 		boolean exists = false;
-		try (Connection con = DBUtil.getConnection();
-			PreparedStatement ps = con.prepareStatement(SQL_EXISTS_EMAIL_EXCEPT_ID)) {
+		try {
+			// SQLを準備する
+			ps = con.prepareStatement(SQL_EXISTS_EMAIL_EXCEPT_ID);
+			// SQLにメールアドレスと、自分の会員IDをセットする
 			ps.setString(1, email);
 			ps.setInt(2, id);
-			
-			try (ResultSet rs = ps.executeQuery()) {
-				if (rs.next()) {
-					exists =  rs.getBoolean(1);	
+			// SQLを実行し、結果を取得する
+			ResultSet rs = ps.executeQuery();
+			// 結果の1行目があれば
+			if (rs.next()) {
+				// 結果から、存在するかどうかを取得する
+				exists = rs.getBoolean(1);
+			}
+			// 存在するかどうかを返す
+			return exists;
+		} finally {
+			// psがnullでなければ閉じる（rsも一緒に閉じる）
+			if (ps != null) {
+				try {
+					ps.close();
+				} catch (SQLException e) {
+					// 例外の内容を出力する
+					e.printStackTrace();
 				}
 			}
 		}
-		return exists;
 	}
-	
+
 	/**
-	 * 会員を１件更新する
-	 * @param member　更新内容（id で更新対象を特定する）
-	 * @return　更新件数（1：更新できた、0：その ID の会員がいなかった＝編集中に削除された）
-	 * @throws SQLException　DBエラー（メールの重複の時はSQLIntegrityConstraintViolationException）
+	 * 会員を1件更新する
+	 * @param con コネクション（Service から受け取る）
+	 * @param member 更新内容（id で更新対象を特定する）
+	 * @return 更新件数（1：更新できた、0：そのIDの会員がいなかった＝編集中に削除された）
+	 * @throws Exception DBエラー（メールの重複の時はSQLIntegrityConstraintViolationException）
 	 */
-	public static int update(Member member) throws SQLException {
-		try (Connection con = DBUtil.getConnection();
-			PreparedStatement ps = con.prepareStatement(SQL_UPDATE)) {
-			
+	public static int update(Connection con, Member member) throws Exception {
+		// SQLを実行する変数を用意する
+		PreparedStatement ps = null;
+		try {
+			// SQLを準備する
+			ps = con.prepareStatement(SQL_UPDATE);
+			// SQLに名前・年齢・メールアドレス・会員IDをセットする（? の順番どおり）
 			ps.setString(1, member.getName());
 			ps.setInt(2, member.getAge());
 			ps.setString(3, member.getEmail());
 			ps.setInt(4, member.getId());
-			
+			// SQLを実行し、更新件数を返す
 			return ps.executeUpdate();
+		} finally {
+			// psがnullでなければ閉じる
+			if (ps != null) {
+				try {
+					ps.close();
+				} catch (SQLException e) {
+					// 例外の内容を出力する
+					e.printStackTrace();
+				}
+			}
 		}
 	}
-
 }
-
-	
-
-
