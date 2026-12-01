@@ -25,12 +25,12 @@ public class MemberService {
 		try {
 			// コネクションを取得する
 			con = ConnectionManager.getConnection();
-			// 全会員を取得し返す
+			// 全会員を取得して返す
 			return MemberDao.findAll(con);
 		
 		} finally {
-			// コネクションがnullでなければ閉じる
 			if (con != null) {
+				// コネクションがnullでなければ閉じる
 				try {
 					con.close();
 				} catch (SQLException e) {
@@ -42,7 +42,7 @@ public class MemberService {
 	}
 	
 	/**
-	 * 会員を登録する（メールの重複チェックと登録を１つのトランザクションで行う）
+	 * 会員を登録する（メールの重複チェックと登録を1つのトランザクションで行う）
 	 * @param member	登録する会員
 	 * @return	真：登録できた、偽：メールアドレスがすでに使われている
 	 * @throws Exception	予期せぬ例外
@@ -56,8 +56,8 @@ public class MemberService {
 			// 自動コミットを止める
 			con.setAutoCommit(false);
 			
-			// メールアドレスがすでに使われていたら、取り消して終わる
 			if (MemberDao.existsByEmail(con, member.getEmail())) {
+				// メールアドレスがすでに使われていたら、取り消して終わる
 				con.rollback();
 				return false;
 			}
@@ -70,8 +70,8 @@ public class MemberService {
 			return true;
 			
 		} catch (Exception e) {
-			// 失敗したので、取り消す（接続に失敗したときは con が null なので、確かめてから）
 			if (con != null) {
+				// 失敗したので、取り消す（接続に失敗したときは con が null なので、確かめてから）
 				try {
 					con.rollback();
 				} catch (SQLException ex) {
@@ -82,8 +82,8 @@ public class MemberService {
 			// 例外を呼び出し元に投げる
 			throw e;
 		} finally {
-			// コネクションがnullでなければ閉じる（プールに返す）
 			if (con != null) {
+				// コネクションがnullでなければ閉じる（プールに返す）
 				try {
 					con.close();
 				} catch (SQLException e) {
@@ -111,8 +111,8 @@ public class MemberService {
 			return MemberDao.findById(con, id);
 
 		} finally {
-			// コネクションがnullでなければ閉じる
 			if (con != null) {
+				// コネクションがnullでなければ閉じる
 				try {
 					con.close();
 				} catch (SQLException e) {
@@ -141,8 +141,8 @@ public class MemberService {
 			return MemberDao.existsByEmail(con, email);
 
 		} finally {
-			// コネクションがnullでなければ閉じる
 			if (con != null) {
+				// コネクションがnullでなければ閉じる
 				try {
 					con.close();
 				} catch (SQLException e) {
@@ -171,8 +171,8 @@ public class MemberService {
 			return MemberDao.existsByEmailExceptId(con, email, id);
 
 		} finally {
-			// コネクションがnullでなければ閉じる
 			if (con != null) {
+				// コネクションがnullでなければ閉じる
 				try {
 					con.close();
 				} catch (SQLException e) {
@@ -206,8 +206,8 @@ public class MemberService {
 			return count;
 
 		} catch (Exception e) {
-			// 失敗したので、取り消す（接続に失敗したときは con が null なので、確かめてから）
 			if (con != null) {
+				// 失敗したので、取り消す（接続に失敗したときは con が null なので、確かめてから）
 				try {
 					con.rollback();
 				} catch (SQLException ex) {
@@ -218,8 +218,8 @@ public class MemberService {
 			// 例外を呼び出し元に投げる
 			throw e;
 		} finally {
-			// コネクションがnullでなければ閉じる（プールに返す）
 			if (con != null) {
+				// コネクションがnullでなければ閉じる（プールに返す）
 				try {
 					con.close();
 				} catch (SQLException e) {
@@ -253,8 +253,8 @@ public class MemberService {
 			return count;
 
 		} catch (Exception e) {
-			// 失敗したので、取り消す（接続に失敗したときは con が null なので、確かめてから）
 			if (con != null) {
+				// 失敗したので、取り消す（接続に失敗したときは con が null なので、確かめてから）
 				try {
 					con.rollback();
 				} catch (SQLException ex) {
@@ -265,8 +265,8 @@ public class MemberService {
 			// 例外を呼び出し元に投げる
 			throw e;
 		} finally {
-			// コネクションがnullでなければ閉じる（プールに返す）
 			if (con != null) {
+				// コネクションがnullでなければ閉じる（プールに返す）
 				try {
 					con.close();
 				} catch (SQLException e) {

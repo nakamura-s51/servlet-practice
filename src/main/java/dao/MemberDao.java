@@ -51,8 +51,8 @@ public class MemberDao {
 			// SQLを実行する
 			ps.executeUpdate();
 		} finally {
-			// psがnullでなければ閉じる
 			if (ps != null) {
+				// psがnullでなければ閉じる
 				try {
 					ps.close();
 				} catch (SQLException e) {
@@ -94,8 +94,8 @@ public class MemberDao {
 			// リストを返す
 			return members;
 		} finally {
-			// psがnullでなければ閉じる（rsも一緒に閉じる）
 			if (ps != null) {
+				// psがnullでなければ閉じる（rsも一緒に閉じる）
 				try {
 					ps.close();
 				} catch (SQLException e) {
@@ -126,16 +126,16 @@ public class MemberDao {
 			ps.setString(1, email);
 			// SQLを実行し、結果を取得する
 			ResultSet rs = ps.executeQuery();
-			// 結果の1行目があれば
 			if (rs.next()) {
+				// 結果の1行目があれば
 				// 結果から、存在するかどうかを取得する
 				exists = rs.getBoolean(1);
 			}
 			// 存在するかどうかを返す
 			return exists;
 		} finally {
-			// psがnullでなければ閉じる（rsも一緒に閉じる）
 			if (ps != null) {
+				// psがnullでなければ閉じる（rsも一緒に閉じる）
 				try {
 					ps.close();
 				} catch (SQLException e) {
@@ -164,8 +164,8 @@ public class MemberDao {
 			// SQLを実行し、削除件数を返す
 			return ps.executeUpdate();
 		} finally {
-			// psがnullでなければ閉じる
 			if (ps != null) {
+				// psがnullでなければ閉じる
 				try {
 					ps.close();
 				} catch (SQLException e) {
@@ -193,8 +193,8 @@ public class MemberDao {
 			ps.setInt(1, id);
 			// SQLを実行し、結果を取得する
 			ResultSet rs = ps.executeQuery();
-			// 結果の1行目があれば
 			if (rs.next()) {
+				// 結果の1行目があれば
 				// 会員を生成する
 				Member member = new Member();
 				// 会員に値をセットする
@@ -208,8 +208,8 @@ public class MemberDao {
 			// 見つからなかったので null を返す
 			return null;
 		} finally {
-			// psがnullでなければ閉じる（rsも一緒に閉じる）
 			if (ps != null) {
+				// psがnullでなければ閉じる（rsも一緒に閉じる）
 				try {
 					ps.close();
 				} catch (SQLException e) {
@@ -242,16 +242,16 @@ public class MemberDao {
 			ps.setInt(2, id);
 			// SQLを実行し、結果を取得する
 			ResultSet rs = ps.executeQuery();
-			// 結果の1行目があれば
 			if (rs.next()) {
+				// 結果の1行目があれば
 				// 結果から、存在するかどうかを取得する
 				exists = rs.getBoolean(1);
 			}
 			// 存在するかどうかを返す
 			return exists;
 		} finally {
-			// psがnullでなければ閉じる（rsも一緒に閉じる）
 			if (ps != null) {
+				// psがnullでなければ閉じる（rsも一緒に閉じる）
 				try {
 					ps.close();
 				} catch (SQLException e) {
@@ -283,8 +283,8 @@ public class MemberDao {
 			// SQLを実行し、更新件数を返す
 			return ps.executeUpdate();
 		} finally {
-			// psがnullでなければ閉じる
 			if (ps != null) {
+				// psがnullでなければ閉じる
 				try {
 					ps.close();
 				} catch (SQLException e) {

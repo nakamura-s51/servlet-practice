@@ -37,8 +37,8 @@ public class AccountDao {
 			// SQLを実行し結果を取得する
 			ResultSet rs = ps.executeQuery();
 			
-			// 結果の1行があれば
 			if (rs.next()) {
+				// 結果の1行目があれば
 				// 戻り値を生成する
 				Account account = new Account();
 				// アカウントID・ログインID・ハッシュ化されたパスワード・アカウント名を結果から取り出しセットする
@@ -52,8 +52,8 @@ public class AccountDao {
 			// 検索結果がなければnullを返す
 			return null;
 		} finally {
-			// psがnullでなければ閉じる（rsも一緒に閉じられる）
 			if (ps != null) {
+				// psがnullでなければ閉じる（rsも一緒に閉じられる）
 				try {
 					ps.close();
 				} catch (SQLException e) {

@@ -30,8 +30,8 @@ public class AccountService {
 			// ログインIDからアカウントを取得する
 			Account account = AccountDao.findByLoginId(con, loginId);
 			
-			// アカウントが無い（null）または、入力されたパスワードが保存された（ハッシュ化されたパスワード）と異なる場合nullを返す
 			if (account == null || !PasswordUtil.verify(password, account.getPasswordHash())) {
+				// アカウントが無い、またはパスワードが一致しない時は null を返す
 				return null;
 			}
 			// ログインできたアカウントからパスワードのハッシュを消す
@@ -40,8 +40,8 @@ public class AccountService {
 			return account;
 			
 		} finally {
-			// コネクションがnullでなければ閉じる
 			if (con != null) {
+				// コネクションがnullでなければ閉じる
 				try {
 					con.close();
 				} catch (SQLException e) {
