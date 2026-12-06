@@ -10,7 +10,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 /**
- * ログアウト
+ * ログアウトサーブレット
  * POST /logout → session を破棄して、ログイン画面へ redirect
  */
 @WebServlet("/logout")
@@ -27,10 +27,11 @@ public class Logout extends HttpServlet {
 		// false：session が無ければ null を返す（捨てるためだけに、新しく作る必要はない）
 		HttpSession session = request.getSession(false);
 		if (session != null) {
-			// session を丸ごと破棄する（loginAccount も、入力途中の member もすべて消える）
+			// sessionがあれば、丸ごと破棄する（loginAccount も、入力途中の member もすべて消える）
 			// ※ removeAttribute("loginAccount") だと、ほかのデータが次の人に残ってしまう
 			session.invalidate();
 		}
+		// ログインサーブレットへリダイレクトする
 		response.sendRedirect("login");
 	}
 

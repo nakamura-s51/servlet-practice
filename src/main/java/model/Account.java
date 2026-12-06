@@ -12,10 +12,13 @@ public class Account implements Serializable {
 	// 書き出したものを読み戻すとき、「同じ形のクラスか」を確認するための番号
 	private static final long serialVersionUID = 1L;
 		
-	
+	/** アカウントID */
 	private Integer id;
+	/** ログインID */
 	private String loginId;
+	/** ハッシュ化したパスワード */
 	private String passwordHash;
+	/** アカウント名 */
 	private String name;
 	
 	public Account() {}

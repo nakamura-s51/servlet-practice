@@ -1,7 +1,6 @@
 package servlet;
 
 import java.io.IOException;
-import java.sql.SQLException;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -10,13 +9,13 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
-import dao.MemberDao;
+import service.MemberService;
 import util.SessionKeys;
 
 /**
- * 会員一覧の表示と削除
- * GET  /members                       → 一覧を表示
- * POST /members（action=delete, id）  → 削除して、一覧へ redirect
+ * 会員一覧サーブレット
+ * GET  /members                       → 一覧を表示する
+ * POST /members（action=delete, id）  → 削除して、会員一覧サーブレットへ リダイレクト
  */
 @WebServlet("/members")
 public class MemberListServlet extends HttpServlet {
@@ -24,76 +23,80 @@ public class MemberListServlet extends HttpServlet {
 
 	/**
 	 * 会員一覧を表示する
-	 * ← URL を直接開く、edit.jsp の「一覧へ戻る」、削除・更新後などの redirect で来る
+	 * ※ URLを直接開く、会員編集画面(edit.jsp) の「一覧へ戻る」、削除・更新後などの リダイレクト から来る
 	 */
 	@Override
 	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-		// ==== フラッシュメッセージ（「削除しました」など）====
-		// redirect の前に doPost 等が session に入れたもの（request だと redirect で消えるため）
+		// セッションを取得する
 		HttpSession session = request.getSession();
-		// sessionからメッセージを取り出して変数messageに入れる
+		// セッションからメッセージを取り出す
+		// ※ 削除の後にredirectするので、requestではなくsessionに入っている
 		String message = (String) session.getAttribute(SessionKeys.MESSAGE);
 		
-		
-		// session の "message" だけを消す（session 自体は残る）
-		// ※ 消さないと、F5 で再読み込みするたびに同じメッセージが出てしまう
+		// セッションの"message"属性を消す
+		// ※ 残したままだとF5の度に同じメッセージが出るため
 		session.removeAttribute(SessionKeys.MESSAGE);
 		
-		// session からは消したが list.jsp では表示したいので、このリクエストの間だけ request に置く
+		// セッションからは消したが 会員一覧画面 では表示したいので、このリクエストに入れる
 		request.setAttribute("message", message);
 		
-		// ==== 一覧を取得 ====
 		try {
-			// requestに"members"という名前で会員一覧リストを入れる
-			request.setAttribute("members", MemberDao.findAll());
-		} catch (SQLException e) {
-			// doGet は ServletException / IOException しか投げられないので、包んで投げる
-			// → Tomcat のエラー画面に「根本原因」として SQLException が表示される
+			// 会員Serviceを生成する
+			MemberService service = new MemberService();
+			// 会員一覧リストを取得し、リクエストに"members"という名前で入れる
+			request.setAttribute("members", service.findAll());
+		} catch (Exception e) {
+			// 例外をServletExceptionに包んで投げる
 			throw new ServletException(e);
 		}
-		// list.jsp に処理を引き継ぐ（同じ request を使うので message / members が届く）
+		// 会員一覧画面に処理を引き継ぐ
 		// ※ JSP は WEB-INF の中なので、ブラウザから直接は開けない＝必ずこの Servlet を通る
 		request.getRequestDispatcher("/WEB-INF/jsp/member/list.jsp").forward(request, response);
 	}
-
 	
 	/**
 	 * 会員を削除する（削除ボタンが押された時）
-	 * ← list.jsp の削除フォーム（hidden で action=delete と id が送られてくる）
+	 * ※ 会員一覧画面(list.jsp) の削除フォームから来る（hidden で action=delete と id が送られてくる）
 	 */
 	@Override
 	protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 		
-		// どのボタンから来たか（今は delete だけだが、将来ほかの操作を増やせるように）
+		// リクエストからactionを取得する
 		String action = request.getParameter("action");
 		
 		if ("delete".equals(action)) {
+			// 削除ボタンが押された場合
 			try {
-				// hidden の id は文字列で届くので、int に変換する
+				// リクエストから会員IDを取得する
 				int id = Integer.parseInt(request.getParameter("id"));
-				int count = MemberDao.delete(id); // 1：削除できた、0：もういなかった
 				
+				// 会員Serviceを生成する
+				MemberService service = new MemberService();
+				// 会員IDに該当する会員情報を削除し結果を取得する
+				// ※ 1：削除できた、0：該当する会員が見つからなかった
+				int result = service.delete(id);
+				
+				// メッセージの変数を用意する
 				String message;
-				if (count == 1) {
+				if (result == 1) {
+					// 結果が1の場合、削除完了のメッセージを入れる
 					message = "会員（ID：" + id + "）を削除しました";
 				} else {
+					// 1以外の場合すでに削除済みのメッセージを入れる
 					message = "その会員はすでに削除されています";
 				}
-				// この後 redirect するので、request ではなく session に入れる（フラッシュメッセージ）
+				// セッションにメッセージを入れる
 				request.getSession().setAttribute(SessionKeys.MESSAGE, message);
+				
 			} catch (NumberFormatException e) {
-				// id が数字でない（hidden を書き換えられた等）→ 何もせず一覧へ
-			} catch (SQLException e) {
+				// id が数字でない場合何もせず一覧へ戻る
+			} catch (Exception e) {
+				// 例外をServletExceptionに包んで投げる
 				throw new ServletException(e);
 			}
 		}
-		
-		// PRG パターン（Post → Redirect → Get）
-		// ※ forward で一覧を出すと、F5 で削除の POST がもう一度送られてしまうので redirect にする
-		// → ブラウザが GET /members を送り直す → 上の doGet が動いてメッセージ付きで一覧表示
+		// 会員一覧サーブレットへリダイレクトする
 		response.sendRedirect("members");
 	}
 
 }
-
-

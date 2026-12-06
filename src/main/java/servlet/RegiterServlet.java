@@ -1,7 +1,6 @@
 package servlet;
 
 import java.io.IOException;
-import java.sql.SQLException;
 import java.sql.SQLIntegrityConstraintViolationException;
 import java.util.ArrayList;
 import java.util.List;
@@ -13,8 +12,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
-import dao.MemberDao;
 import model.Member;
+import service.MemberService;
 import validator.MemberValidator;
 
 /**
@@ -35,29 +34,33 @@ public class RegiterServlet extends HttpServlet {
 	 */
 	@Override
 	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-			
 		// URL の ?action=xx（無ければ null → 入力画面）
 		String action = request.getParameter("action");
 		
 		if ("done".equals(action)) {
-			// ==== 完了画面 ← 登録後の redirect で来る ====
-			// 登録した名前は redirect 前に session に入れてある（フラッシュメッセージと同じ）
-			// 取り出したらすぐ消す → F5 しても「〇〇さんを登録しました」は1回しか出ない
+			// 登録後のリダイレクトで来る
+			
+			// リクエストからセッションを取得
 			HttpSession session = request.getSession();
+			// セッションから登録が完了した会員名を取得
 			String name = (String) session.getAttribute("registeredName");
+			// 取り出したらすぐ消す （F5 しても「〇〇さんを登録しました」は1回しか出ない）
 			session.removeAttribute("registeredName");
+			// 登録が完了した会員名をリクエストに入れる
 			request.setAttribute("registeredName", name);
 			
 			// 完了画面に会員一覧も表示する
 			try {
-				request.setAttribute("members", MemberDao.findAll());
-			} catch (SQLException e) {
-				// DB が止まっている、SQL が間違っているなど。利用者には直せないので、ServletException で包んで投げる → 500 エラー画面
+				request.setAttribute("members", new MemberService().findAll());
+			} catch (Exception e) {
+				//例外はServletException で包んで投げる
 				throw new ServletException(e);
 			}
+			// 登録完了画面に処理を引き継ぐ
 			forward(request, response, "done.jsp");
 		} else {
-			// ==== 入力画面 ====
+			
+			// 入力画面へ処理を引き継ぐ
 			forward(request, response, "input.jsp");
 		}
 	}
@@ -72,7 +75,7 @@ public class RegiterServlet extends HttpServlet {
 		HttpSession session = request.getSession();
 		
 		if ("confirm".equals(action)) {
-			// ==== 入力画面「確認画面へ」→ チェック → 確認画面 or 入力画面 ====
+			// 会員登録-入力画面の「確認画面へ」のボタンが押された場合
 
 			// ① 入力値を Bean に詰める（エラー時に入力画面へ戻すため、先にまとめておく）
 			Member member = new Member();
@@ -84,72 +87,74 @@ public class RegiterServlet extends HttpServlet {
 			// ② チェック（登録と編集の共通ルール)
 			List<String> errors = MemberValidator.validate(member);
 			
-			// メールの重複チェック（新規登録なので、全会員と比べる existsByEmail）
-			// 形が正しい時だけ DB に聞く
 			if (MemberValidator.isValidEmail(member.getEmail())) {
+				// メールの形式が正しい場合メールの重複チェックを行う
 				try {
-					if (MemberDao.existsByEmail(member.getEmail()) ) {
+					if (new MemberService().isEmailUsed(member.getEmail())) {
+						// 重複があればエラーメッセージを追加する
 						errors.add("このメールアドレスはすでに登録されています");
 					}
-				} catch (SQLException e) {
+				} catch (Exception e) {
+					// 例外はServletExceptionに包んで投げる
 					throw new ServletException(e);
 				}
 			}
-								
-			// ③ 振り分け
+
+			// ③ 振り分ける
 			if (!errors.isEmpty()) {
-				// NG → 入力画面に戻す（エラーと入力値は、この画面で使うだけなので request）
+				// エラーがある場合、入力画面に戻す（エラーと入力値は、この画面で使うだけなので request）
 				request.setAttribute("errors", errors);
 				request.setAttribute("member", member);
 				forward(request, response, "input.jsp");
 			} else {
-				// OK → 確認画面へ
+				// エラーがない場合 セッションに入力値を入れて確認画面へフォワード
 				// ※ member は次の「登録する」（別のリクエスト）まで持ち越すので session に入れる
-				// ※ hidden で送り直すと、確認後に書き換えられてチェックをすり抜けられてしまう
-				//   session はサーバーの中にあるので書き換えられない
 				session.setAttribute("member", member);
 				forward(request, response, "confirm.jsp");
 			}
 			
 		} else if ("back".equals(action)) {
-			// ==== 確認画面「戻る」→ 入力画面 ====
-			// 何も setAttribute していないが、session に member が残っている
-			// → input.jsp の ${member.name} は request に無いので session を探して見つける
-			//   （EL は page → request → session → application の順に探す）
+			// 会員登録-確認画面の「戻る」ボタンが押された場合、入力画面へフォワード
 			forward(request, response, "input.jsp");
 		
 		} else if ("register".equals(action)) {
-			// ==== 確認画面「登録する」→ DB に登録 → 完了画面 ====
-			// confirm でチェック済みの member を session から取り出す
+			// 会員登録-確認画面の「登録する」ボタンが押された場合
+			// confirm でチェック済みの member を セッションから取り出す
 			Member member = (Member) session.getAttribute("member");
+			
 			if (member == null) {
-				// 入力画面を経由していない（直接 POST された、登録後にブラウザの戻るで再送した等）	
+				// 入力画面を経由していない場合（直接 POST された、登録後にブラウザの戻るで再送した等）	
+				// 会員登録サーブレットへリダイレクトし処理を終了する
 				response.sendRedirect("register");
 				return;
 			}
 			
 			// DBに登録する
 			try {
-				MemberDao.insert(member);
+				new MemberService().register(member);
 			} catch (SQLIntegrityConstraintViolationException e) {
 				// UNIQUE 制約違反：確認画面を出したあとに、誰かが同じメールを先に登録した
 				// （confirm での重複チェックをすり抜けた場合の「最後の砦」）
-				// ※ member は session に残っているので、入力画面に入力値が表示される
 				List<String> errors = new ArrayList<>();
-				errors.add("このメールはすでに登録されています");
+				errors.add("このメールアドレスはすでに登録されています");
+				// エラーメッセージのリストをリクエストに入れて入力画面へフォワードし処理を終了する
 				request.setAttribute("errors", errors);
 				forward(request, response, "input.jsp");
 				return;
-			} catch (SQLException e) {
+				
+			} catch (Exception e) {
+				// 例外をServletExceptionに包んで投げる
 				throw new ServletException(e);
 			}
 			
-			
-			// 完了画面で「〇〇さんを登録しました」と出すため、名前を session に入れる（redirect をまたぐ）
+			// 完了画面で「〇〇さんを登録しました」と出すため、名前をセッションに入れる（redirect をまたぐ）
 			session.setAttribute("registeredName", member.getName());
-			session.removeAttribute("member");
 			// 登録が終わったので、入力中のデータは消す
 			// ※ 消さないと、次に入力画面を開いたとき前回の値が出てしまう
+			session.removeAttribute("member");
+			// 完了画面へリダイレクトする
+			// ※ PRG パターン：forward で完了画面を出すと、F5 で登録の POST が再送されて二重登録になる
+			// → redirect で GET /register?action=done に行き直してもらう
 	 	    response.sendRedirect("register?action=done");
 			
 		} else {

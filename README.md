@@ -46,7 +46,9 @@ Filter（文字コード・ログイン確認）
   ↓
 Servlet（Controller）… 入力を受け取り、処理を決める
   ↓              ↑
-Validator      DAO … SQL を実行し、結果を Bean に詰める
+Validator      Service … コネクションの取得とトランザクション
+                 ↓
+               DAO … SQL を実行し、結果を Bean に詰めて返す
                  ↓
                MySQL
   ↓
@@ -56,11 +58,12 @@ JSP（View）… Bean の値を画面に表示する
 | パッケージ / フォルダ | 役割 |
 |---|---|
 | `servlet` | 画面ごとの Servlet（一覧・登録・編集・ログイン・ログアウト） |
-| `dao` | データベースへのアクセス（`MemberDao`、`AccountDao`、接続用の `DBUtil`） |
+| `service` | コネクションの取得・返却とトランザクションの管理（`MemberService`、`AccountService`） |
+| `dao` | データベースへのアクセス（`MemberDao`、`AccountDao`） |
 | `model` | データを入れる JavaBeans（`Member`、`Account`） |
 | `validator` | 入力チェック（`MemberValidator`） |
 | `filter` | 全リクエストの文字コード設定、ログインしていない人のブロック |
-| `util` | パスワードのハッシュ化など |
+| `util` | DB 接続（ `ConnectionManager`）、パスワードのハッシュ化(`PasswordUtil`)など |
 | `WEB-INF/jsp` | 画面（JSP）。`WEB-INF` の中に置き、URL から直接開けないようにしている |
 | `WEB-INF/jsp/common` | 全画面で使う部品（`head.jsp`、`sidebar.jsp`） |
 
@@ -71,7 +74,7 @@ JSP（View）… Bean の値を画面に表示する
 - **SQL インジェクション対策**：SQL はすべて `PreparedStatement` の `?` で値を渡している
 - **XSS 対策**：ユーザーが入力した値は `<c:out>` でエスケープして表示
 - **セッション固定攻撃の対策**：ログイン成功時に `changeSessionId()` でセッション ID を変更
-- **DB の接続情報を Git に入れない**：`db.properties` に分けて `.gitignore` で除外
+- **DB の接続情報を Git に入れない**：`context.xml` は `.gitignore` で除外し、パスワードを伏せた `context.xml.sample` だけを置いている
 - **ログアウト後の「戻る」対策**：`LoginFilter` に `response.setHeader("Cache-Control", "no-store");` を書いて画面が保存されないようにする
 
 ### 画面の流れ
@@ -110,13 +113,29 @@ CREATE TABLE web_members (
 
 ### 2. 接続情報を設定する
 
-`src/main/java/db.properties.example` をコピーして `db.properties` を作り、自分の環境の値を書きます。
+DB への接続は、Tomcat のコネクションプール（JNDI）を使っています。
+接続情報は `context.xml` に書きますが、パスワードを含むため Git には入れていません。
 
-```properties
-db.url=jdbc:mysql://localhost:3306/practice
-db.user=your_user
-db.password=your_password
+`src/main/webapp/META-INF/context.xml.sample` をコピーして、同じフォルダに `context.xml` を作り、自分の環境の値に書き換えます。
+
+```xml
+<Resource name="jdbc/practice"
+          auth="Container"
+          type="javax.sql.DataSource"
+          driverClassName="com.mysql.cj.jdbc.Driver"
+          url="jdbc:mysql://localhost:3306/practice"
+          username="your_user"
+          password="your_password"
+          maxTotal="10"
+          maxIdle="5"
+          maxWaitMillis="5000" />
 ```
+
+| 項目 | 書き換える内容 |
+|---|---|
+| `url` | MySQL のアドレスとデータベース名 |
+| `username` | MySQL のユーザー名 |
+| `password` | そのユーザーのパスワード |
 
 ### 3. 起動する
 
@@ -134,4 +153,3 @@ Eclipse にプロジェクトを読み込み、Tomcat 11 に追加して起動�
 
 - 会員一覧の検索・ページ分け
 - エラーページ（404 / 500）の用意
-- 学校の規約（DAO ではコネクションを取らない、トランザクション）に合わせた書き方への変更

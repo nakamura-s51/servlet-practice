@@ -11,7 +11,7 @@ public class SessionKeys {
 	
 	// 一覧に1回だけ出すメッセージ（フラッシュメッセージ）
 	public static final String MESSAGE = "message";
-	
+	// new しないクラスなので、コンストラクタを private にする
 	private SessionKeys() {}
 
 }
