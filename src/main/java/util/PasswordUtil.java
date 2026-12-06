@@ -15,14 +15,15 @@ import javax.crypto.spec.PBEKeySpec;
  */
 public class PasswordUtil {
 	private static final String ALGORITHM = "PBKDF2WithHmacSHA256";
-	private static final int ITERATIONS = 210_000; //計算の繰り返し回数（多いほど総当たりに強い）
+	//計算の繰り返し回数（多いほど総当たりに強い）
+	private static final int ITERATIONS = 210_000;//計算の繰り返し回数（多いほど総当たりに強い）
 	private static final int KEY_LENGTH = 256; // ハッシュの長さ（ビット）
 	private static final int SALT_LENGTH = 16; // ソルトの長さ（バイト）
 	
 	/**
 	 * パスワードをハッシュ化する（登録時に使う）
-	 * @param password　平文のパスワード
-	 * @return　「ソルト：ハッシュ」の文字列（DBのpassword_hash に保存する）
+	 * @param password	平文のパスワード
+	 * @return	「ソルト：ハッシュ」の文字列（DBのpassword_hash に保存する）
 	 */
 	public static String hash(String password) {
 		// ① ソルトを入れる箱を用意する（この時点では 0 が16個並んでいるだけ）
@@ -46,9 +47,9 @@ public class PasswordUtil {
 	
 	/**
 	 * 入力されたパスワードが、保存されているハッシュと一致するか（ログイン時に使う）
-	 * @param password　入力されたパスワード
-	 * @param stored　DBのpassword_hash(「ソルト：ハッシュ」)
-	 * @return　一致すれば true
+	 * @param password	入力されたパスワード
+	 * @param stored	DBのpassword_hash(「ソルト：ハッシュ」)
+	 * @return	一致すれば true
 	 */
 	public static boolean verify(String password, String stored) {
 		// ① 「ソルト:ハッシュ」を「:」で2つに分ける → parts[0]=ソルト、parts[1]=ハッシュ
@@ -78,9 +79,9 @@ public class PasswordUtil {
 	/**
 	 * 実際にハッシュの計算をする（hash と verify で同じ計算をするため、1か所にまとめた）
 	 * private = このクラスの中からだけ呼べる
-	 * @param password 平文のパスワード
-	 * @param salt     ソルト
-	 * @return ハッシュ
+	 * @param password	平文のパスワード
+	 * @param salt	ソルト
+	 * @return	ハッシュ
 	 */
 	private static byte[] pbkdf2(String password, byte[] salt) {
 		try {
@@ -95,11 +96,9 @@ public class PasswordUtil {
 			 return factory.generateSecret(spec).getEncoded();
 			
 		} catch (NoSuchAlgorithmException | InvalidKeySpecException e) {
-			// 「|」は「どちらの例外でも」という意味（マルチキャッチ）
 			// NoSuchAlgorithm = 方式の名前が間違い、InvalidKeySpec = 材料がおかしい
 			// どちらもコードの書き間違いが主な原因で、利用者の入力ミスではない
 			// → 呼び出し側に毎回 try-catch を書かせないよう、非検査例外に包んで投げ直す
-			// ※ ( ) の中の e は「元の原因」。渡しておくと、エラー画面に本当の原因も表示される
 			throw new IllegalStateException(e);
 		}
 	}
@@ -107,7 +106,7 @@ public class PasswordUtil {
 	/**
 	 * 初期アカウント用のハッシュを作るためのmain（Web アプリからは呼ばれない）
 	 * Eclipseで右クリック→実行→Javaアプリケーション
-	 * @param args 使わない
+	 * @param args	使わない
 	 */
 	public static void main(String[] args) {
 		String hash = PasswordUtil.hash("password123");

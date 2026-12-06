@@ -19,6 +19,9 @@ import jakarta.servlet.http.HttpServletResponse;
 public class EncodingFilter extends HttpFilter {
 	private static final long serialVersionUID = 1L;
 	
+	/**
+	 * すべてのリクエストで、POST の本文を UTF-8 で読むように指定する
+	 */
 	@Override
 	protected void doFilter(HttpServletRequest request, HttpServletResponse response, FilterChain chain) throws IOException, ServletException {
 		// ① POST の本文を UTF-8 で読む

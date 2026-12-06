@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tomcat にDBの接続の使い回し（コネクションプール）を用意してもらう設定 -->
+<Context>
+<!--
+	  name：Java から探すときの名前
+	  maxTotal：同時に貸し出せる接続の数
+	  maxIdle：使われていないときに、取っておく数
+	  maxWaitMillis：空きが無いとき、待つ時間（5000 = 5秒）
+	-->
+  <Resource name="jdbc/practice"
+            auth="Container"
+            type="javax.sql.DataSource"
+            
+ driverClassName="com.mysql.cj.jdbc.Driver"
+             url="jdbc:mysql://localhost:3306/practice"
+        username="servlet_app"
+        password="your_password"
+        maxTotal="10"
+         maxIdle="5"
+   maxWaitMillis="5000" />
+
+</Context>

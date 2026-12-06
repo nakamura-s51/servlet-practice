@@ -22,23 +22,25 @@ import util.SessionKeys;
 	public class LoginFilter extends HttpFilter{
 		private static final long serialVersionUID = 1L;
 		
-		// リクエストが来るたびに動く（GETでもPOST でも、このメソッド１つを通る）
-		// chain: この先に繋がっているもの（次のフィルターやServlet）
+		/**
+		 * ログインしていなければログイン画面へ redirect し、していれば Servlet に進ませる
+		 * ※ リクエストが来るたびに動く（GET でも POST でも、このメソッド1つを通る）
+		 * ※ chain：この先につながっているもの（次のフィルターや Servlet）
+		 */
+		@Override
 		protected void doFilter(HttpServletRequest request, HttpServletResponse response, FilterChain chain) throws IOException, ServletException {
-			// ① session に loginAccount が無い = ログインしていない
+			
 			if (request.getSession().getAttribute(SessionKeys.LOGIN_ACCOUNT) == null) {
+				// セッションにログインアカウントが無い（未ログイン）の場合、ログイン画面にリダイレクトして処理を終わる。
 				response.sendRedirect("login");
-				// ここで終わる = ③の chain.doFilter を呼ばない → Servlet は動かない
 				return;
 			}
-			// ここまで来た = ログインしている人
-
 			
-			// ② ブラウザに「この画面を保存しないで」
-			// → ログアウト後に「戻る」を押しても、会員情報が出ないようにする
+			// レスポンスヘッダーに「Cache-Control: no-store」を付けて、ブラウザのキャッシュに画面を保存させない
+			// ※ ログアウト後に「戻る」を押しても、キャッシュに残った会員情報が表示されないようにする
 			response.setHeader("Cache-Control", "no-store");
 			
-			// 「どうぞ」：もともと向かっていた Servlet に進ませる
+			// サーブレットに進む
 			// ※ これを書き忘れると Servlet が動かず、画面が真っ白になる
 			chain.doFilter(request, response);
 		}

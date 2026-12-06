@@ -18,7 +18,7 @@ import validator.MemberValidator;
 /**
  * 会員の編集（編集画面の表示と更新）
  * GET  /member-edit?id=xx                   編集画面を表示
- * POST /member-edit（id, name, age, email）  更新して、一覧へ redirect
+ * POST /member-edit（id, name, age, email）  更新して、会員一覧サーブレットへリダイレクト 
  *                                              （入力エラーなら編集画面に戻す）
  */
 @WebServlet("/member-edit")
@@ -28,7 +28,7 @@ public class MemberEditServlet extends HttpServlet {
 
 	/**
 	 * 編集画面を表示する（現在の値を DB から読み込んで、フォームに入れておく）
-	 * ※ list.jsp の「編集」リンク（member-edit?id=xx）から来る
+	 * ※ 会員一覧画面(list.jsp) の「編集」リンク（member-edit?id=xx）から来る
 	 */
 	@Override
 	protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -37,7 +37,6 @@ public class MemberEditServlet extends HttpServlet {
 		Member member;
 		try {
 			// requestからidを取得する
-			// ※ getParameter は必ず文字列（または null）で返すので、int に変換する
 			int id = Integer.parseInt(request.getParameter("id"));
 
 			// 会員Serviceを生成する
@@ -46,13 +45,11 @@ public class MemberEditServlet extends HttpServlet {
 			member = service.findById(id);
 
 		} catch (NumberFormatException e) {
-			// id が数字でない・無い（URL を書き換えられた等）
+			// id が数字でない・無い（URL を書き換えられた等）場合
 			// sessionスコープに"message"という名前で、エラーメッセージを入れる
 			request.getSession().setAttribute(SessionKeys.MESSAGE, "指定された会員が見つかりません");
-
-			// 会員一覧サーブレットにリダイレクトする
+			// 会員一覧サーブレットにリダイレクトし処理を終了する
 			response.sendRedirect("members");
-			// 処理を終了する
 			return;
 
 		} catch (Exception e) {
@@ -65,38 +62,35 @@ public class MemberEditServlet extends HttpServlet {
 			// ※ null チェックをしないと、edit.jsp で何も表示されない画面になってしまう
 			// sessionスコープに"message"という名前で、エラーメッセージを入れる
 			request.getSession().setAttribute(SessionKeys.MESSAGE, "指定された会員が見つかりません");
-			// 会員一覧サーブレットにリダイレクトする
+			// 会員一覧サーブレットにリダイレクトし処理を終了する
 			response.sendRedirect("members");
-			// 処理を終了する
 			return;
 		}
 
-		// requestスコープに会員情報を"member"という名前で入れる
+		// 会員情報をリクエストに入れる
 		request.setAttribute("member", member);
-		// edit.jsp（会員編集画面） に処理を引き継ぐ
-		// ※ JSP は WEB-INF の中なので、必ずこの Servlet を通って member が入った状態で開かれる
+		// 編集画面 に処理を引き継ぐ
 		request.getRequestDispatcher(EDIT_JSP).forward(request, response);
 	}
 
 	/**
 	 * 会員を更新する（「更新する」ボタンが押された時）
-	 * ※ edit.jsp のフォーム（hidden の id ＋ name / age / email）
+	 * ※ 編集画面(edit.jsp) のフォーム（hidden の id ＋ name / age / email）
 	 */
 	@Override
 	protected void doPost(HttpServletRequest request, HttpServletResponse response)
 			throws ServletException, IOException {
 
 		// 会員情報を生成する
-		// ※ 入力エラーのとき edit.jsp（編集画面）に入力値を戻すので、先に Member に入力された情報をまとめておく
+		// ※ 入力エラーのとき編集画面に入力値を戻すので、先に Member に入力された情報をまとめておく
 		Member member = new Member();
 		try {
-			// hidden の id を取得して int に変換する
+			// リクエストからIDを取得し、会員情報にセットする
 			// ※ 書き換えられる可能性があるのでチェックする
 			member.setId(Integer.parseInt(request.getParameter("id")));
 		} catch (NumberFormatException e) {
-			// id が壊れていたら、どの会員を更新するか分からないので会員一覧へredirectする
+			// id が壊れていたら、どの会員を更新するか分からないので会員一覧へリダイレクトし、処理を終了する
 			response.sendRedirect("members");
-			// 処理を終了する
 			return;
 		}
 		// 名前とメールアドレスをセットする
@@ -113,7 +107,7 @@ public class MemberEditServlet extends HttpServlet {
 		MemberService service = new MemberService();
 
 		if (MemberValidator.isValidEmail(member.getEmail())) {
-			// 形式が正しい場合
+			// メールの形式が正しい場合
 			try {
 				// DB で重複チェックを行う（自分自身は重複扱いにしないので UsedByOther版を使う）
 				if (service.isEmailUsedByOther(member.getEmail(), member.getId())) {
@@ -175,9 +169,9 @@ public class MemberEditServlet extends HttpServlet {
 	 */
 	private void showError(HttpServletRequest request, HttpServletResponse response, Member member, List<String> errors)
 			throws ServletException, IOException {
-		// edit.jsp で入力値を表示し直す
+		// 編集画面で入力値を表示し直すため、入力された会員情報をリクエストに入れる
 		request.setAttribute("member", member);
-		// edit.jsp で赤字のエラーを表示
+		// 編集画面でエラーメッセージを出力するため、エラーメッセージリストをリクエストに入れる
 		request.setAttribute("errors", errors);
 		// 編集画面に処理を引き継ぐ
 		request.getRequestDispatcher(EDIT_JSP).forward(request, response);

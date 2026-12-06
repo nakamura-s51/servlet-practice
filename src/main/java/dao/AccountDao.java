@@ -23,7 +23,7 @@ public class AccountDao {
 	 * @param con	コネクション
 	 * @param loginId	ログインID
 	 * @return	ログインIDから取得したアカウント（アカウントが見つからない時はnullを返す）
-	 * @throws Exception	予期せぬ例外
+	 * @throws SQLException	DBエラー
 	 */
 	public static Account findByLoginId(Connection con, String loginId) throws Exception {
 		// SQL実行オブジェクトの変数を用意する

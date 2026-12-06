@@ -20,8 +20,8 @@ public class MemberValidator {
 	
 	/**
 	 * 入力チェックをする
-	 * @param member　入力値を詰めた会員
-	 * @return　エラーメッセージのリスト（エラーがなければ空のリスト）
+	 * @param member	入力値を詰めた会員
+	 * @return	エラーメッセージのリスト（エラーがなければ空のリスト）
 	 */
 	public static List<String> validate(Member member) {
 		// エラーを全て集める（１つ目で止めない）
@@ -51,8 +51,8 @@ public class MemberValidator {
 	
 	/**
 	 * メールの形が正しいか（Servlet が重複チェックをするかどうかの判断にも使う）
-	 * @param email メールアドレス
-	 * @return　正しければ true
+	 * @param email	メールアドレス
+	 * @return	正しければ true
 	 */
 	public static boolean isValidEmail(String email) {
 		// nullを先に調べる（nullにcontainsを呼ぶとNullPointerException）
